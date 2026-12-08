@@ -10,32 +10,41 @@ const avatar = document.getElementById('page-card-avatar');
 const nameEl = document.getElementById('page-card-name');
 const handleEl = document.getElementById('page-card-handle');
 const textEl = document.getElementById('page-card-text');
-const statsEl = document.getElementById('page-card-stats');
+const kindEl = document.getElementById('page-card-kind');
+const mediaEl = document.getElementById('page-card-media');
 
-const ICONS = {
-  posts: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
-  images: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21',
-  videos: 'M4 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM22 7l-5 5 5 5V7z',
-};
-
-function stat(icon: keyof typeof ICONS, label: string): HTMLElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', ICONS[icon]);
-  svg.append(path);
-  const el = document.createElement('span');
-  el.className = 'page-card-stat';
-  el.append(svg, label);
-  return el;
+// X serves each picture in several sizes; the strip needs the smallest.
+function thumbUrl(raw: string): string | null {
+  if (!hostMatches(raw, 'pbs.twimg.com')) return null;
+  const url = new URL(raw);
+  if (url.searchParams.has('name')) url.searchParams.set('name', 'small');
+  return url.href;
 }
 
-// "1 image" / "6 images": one key per form, so each locale words both.
-function count(n: number, one: string, many: string, oneFallback: string, manyFallback: string): string {
-  return n === 1
-    ? chrome.i18n.getMessage(one) || oneFallback
-    : chrome.i18n.getMessage(many, [String(n)]) || manyFallback.replace('$1', String(n));
+// The post's pictures as a strip of up to four cells. With more than four, the
+// last cell counts the ones it and the rest stand for.
+function showMedia(thumbs: string[], total: number): void {
+  if (!mediaEl) return;
+  const urls = thumbs.map(thumbUrl).filter((u): u is string => u !== null);
+  const shown = total > urls.length ? urls.slice(0, 3) : urls;
+  const cells: HTMLElement[] = shown.map((src) => {
+    const img = document.createElement('img');
+    img.alt = '';
+    // A picture that fails to load leaves the strip instead of a broken frame;
+    // when none loads, the count goes with them.
+    img.addEventListener('error', () => {
+      img.remove();
+      if (!mediaEl.querySelector('img')) mediaEl.replaceChildren();
+    });
+    img.src = src;
+    return img;
+  });
+  if (shown.length && total > shown.length) {
+    const more = document.createElement('span');
+    more.textContent = `+${total - shown.length}`;
+    cells.push(more);
+  }
+  mediaEl.replaceChildren(...cells);
 }
 
 function initials(name: string): string {
@@ -58,17 +67,15 @@ function show(p: PagePreviewResponse): void {
       img.src = p.avatarUrl;
     }
   }
-  if (!statsEl) return;
-  const kind =
-    p.type === 'article'
-      ? chrome.i18n.getMessage('preview_article') || 'Article'
-      : p.type === 'thread'
-        ? chrome.i18n.getMessage('preview_thread', [String(p.posts ?? 0)]) || `Thread · ${p.posts ?? 0} posts`
-        : chrome.i18n.getMessage('preview_post') || 'Post';
-  const stats = [stat('posts', kind)];
-  if (p.images) stats.push(stat('images', count(p.images, 'preview_image_one', 'preview_images', '1 image', '$1 images')));
-  if (p.videos) stats.push(stat('videos', count(p.videos, 'preview_video_one', 'preview_videos', '1 video', '$1 videos')));
-  statsEl.replaceChildren(...stats);
+  if (kindEl) {
+    kindEl.textContent =
+      p.type === 'article'
+        ? chrome.i18n.getMessage('preview_article') || 'Article'
+        : p.type === 'thread'
+          ? chrome.i18n.getMessage('preview_thread', [String(p.posts ?? 0)]) || `Thread · ${p.posts ?? 0}`
+          : chrome.i18n.getMessage('preview_post') || 'Post';
+  }
+  showMedia(p.thumbs ?? [], (p.images ?? 0) + (p.videos ?? 0));
 }
 
 export async function initPageCard(): Promise<void> {

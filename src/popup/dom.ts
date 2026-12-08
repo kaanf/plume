@@ -10,17 +10,15 @@ export const btnNotion = document.getElementById('btn-notion') as HTMLButtonElem
 export const btnObsidian = document.getElementById('btn-obsidian') as HTMLButtonElement;
 export const statusEl = document.getElementById('status') as HTMLDivElement;
 
-// ─── Single-export format selector (md + html / json / txt / csv) ─────
-// Radio-style buttons: Markdown is a segment of the Format control, the other
-// four sit in the More segment's popover menu. The active one
-// (aria-checked="true") is the target the Download/Copy actions act on. PDF is
-// the control's other segment, and a mode of its own (actions.ts).
+// ─── Single-export destination (the Save to tiles and the More row) ────
+// One radio group. The file formats (md, txt on tiles; html, json, csv in the
+// More row) are the .btn-fmt buttons: the active one (data-active="true") is
+// the format Download/Copy act on. PDF, Notion, and Obsidian are not file
+// formats but targets of their own (actions.ts), marked with data-target.
+export const dest = document.getElementById('dest') as HTMLDivElement;
 export const fmtButtons = Array.from(
   document.querySelectorAll<HTMLButtonElement>('.btn-fmt')
 );
-export const btnFmtTrigger = document.getElementById('btn-fmt-trigger') as HTMLButtonElement;
-export const fmtTriggerValue = document.getElementById('fmt-trigger-value') as HTMLSpanElement;
-export const fmtMenu = document.getElementById('fmt-menu') as HTMLDivElement;
 export const btnFmtPdf = document.getElementById('btn-fmt-pdf') as HTMLButtonElement;
 export const btnDownloadLabel = document.getElementById('btn-download-label') as HTMLSpanElement;
 

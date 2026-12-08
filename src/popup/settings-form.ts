@@ -28,7 +28,6 @@ import { attachPlaceholderAutocomplete } from './placeholder-autocomplete';
 import { updateFloodHint } from './batch-engine-ui';
 import {
   fmtButtons,
-  fmtTriggerValue,
   batchFormatControls,
   batchFormatSelect,
   outSeparate,
@@ -93,17 +92,18 @@ export function currentFrontmatterFields(obsidianFriendly: boolean): FieldMap {
 }
 
 // ─── Single-export format selector (md + html / json / txt / csv) ──
-// The active button (aria-checked) is the source of truth read back into the
+// The active button (data-active) is the source of truth read back into the
 // persisted settings; the action flows read it the same way at click time.
+// aria-checked is not: it says which radio of the Save to group is selected,
+// and that can be PDF, Notion, or Obsidian (actions.ts sets it).
 export function readSingleFormat(): BatchFormat {
-  const active = fmtButtons.find((b) => b.getAttribute('aria-checked') === 'true');
+  const active = fmtButtons.find((b) => b.dataset.active === 'true');
   return (active?.dataset.format as BatchFormat) || 'md';
 }
 
 export function applySingleFormat(fmt: BatchFormat): void {
-  for (const b of fmtButtons) b.setAttribute('aria-checked', String(b.dataset.format === fmt));
-  // The More segment names the format picked from its menu.
-  fmtTriggerValue.textContent = fmt === 'md' ? chrome.i18n.getMessage('fmt_more') || 'More' : fmt.toUpperCase();
+  for (const b of fmtButtons) b.dataset.active = String(b.dataset.format === fmt);
+  window.dispatchEvent(new Event('plume-format-changed'));
 }
 
 // The form as a Settings object — what persistAll saves, and what the action
@@ -228,6 +228,26 @@ export function syncBatchControls(): void {
   syncBatchToggles();
   // The flood hint reads the zip/output state this sync just settled.
   updateFloodHint();
+  syncOptionsSummary();
+}
+
+// The collapsed Options row names what is switched on, so the fold doesn't
+// hide the state of an export. Only options that apply right now are named.
+const optionsSummary = document.getElementById('export-settings-summary');
+
+export function syncOptionsSummary(): void {
+  if (!optionsSummary) return;
+  const container = optionsSummary.closest<HTMLElement>('.popup-container');
+  // In Single, media is saved only next to a downloaded Markdown file.
+  const mediaApplies = !saveLocalOff.disabled && (container?.dataset.mode !== 'single' || container.dataset.localMedia !== 'false');
+  const parts: string[] = [];
+  const saveLocal = readSaveLocal();
+  if (mediaApplies && saveLocal === 'images') parts.push(t('opts_sum_images', 'Images saved'));
+  if (mediaApplies && saveLocal === 'media') parts.push(t('opts_sum_media', 'Media saved'));
+  if (chkMetadata.checked && !chkMetadata.disabled) parts.push(t('opts_sum_metadata', 'Metadata'));
+  if (chkInlineStats.checked && !chkInlineStats.disabled) parts.push(t('opts_sum_stats', 'Stats'));
+  if (chkZip.checked && !chkZip.disabled) parts.push(t('opts_sum_zip', 'Zip'));
+  optionsSummary.textContent = parts.length ? parts.join(' · ') : t('opts_sum_none', 'Defaults');
 }
 
 function updateInlineCopiesEnabled(): void {
@@ -514,6 +534,7 @@ export function initSettingsForm(): void {
       void reloadActiveXTab();
     });
   });
+  document.getElementById('export-settings')?.addEventListener('change', syncOptionsSummary);
   chkZip.addEventListener('change', () => {
     updateFloodHint();
     persistAll();

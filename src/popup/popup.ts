@@ -41,6 +41,25 @@ btnBack?.addEventListener('click', () => {
   btnSettings?.classList.remove('hidden');
 });
 
+// ─── Initial focus ────────────────────────────────────────────────────
+
+// Safari focuses the first focusable element when the popover opens, which
+// draws a focus ring on a control the user never chose. Drop any focus that
+// arrives before the first key press or click; after that, focus is theirs.
+function dropInitialFocus(): void {
+  const blur = (el: Element | null) => {
+    if (el instanceof HTMLElement && el !== document.body) el.blur();
+  };
+  const onFocusIn = (e: FocusEvent) => blur(e.target as Element | null);
+  const stop = () => document.removeEventListener('focusin', onFocusIn);
+  blur(document.activeElement);
+  document.addEventListener('focusin', onFocusIn);
+  window.addEventListener('keydown', stop, { once: true, capture: true });
+  window.addEventListener('pointerdown', stop, { once: true, capture: true });
+}
+
+dropInitialFocus();
+
 // ─── Feature modules ──────────────────────────────────────────────────
 
 initBatchEngineUi();

@@ -1,5 +1,5 @@
-// The export flows (Download / Copy / PDF / Notion / Obsidian) plus the
-// shared extraction call and the status/loading UI they drive. Reads the user's
+// The export flows (Download / Copy / PDF / Notion / Obsidian), the Save to
+// selection that picks between them, plus the shared extraction call and the status/loading UI they drive. Reads the user's
 // current selections from the DOM refs and the settings-form field maps; it
 // does not own any settings state.
 
@@ -24,7 +24,7 @@ import { buildObsidianUrl } from '../shared/obsidian';
 import { hostMatches } from '../shared/media';
 import { renderMarkdown } from '../ast/render-markdown';
 import { resolveLocalVideo, type VideoAttachment } from '../shared/local-video';
-import { currentFrontmatterFields, readSingleFormat, applySingleFormat, persistAll, readSettingsForm, saveLocalMediaEnabled } from './settings-form';
+import { currentFrontmatterFields, readSingleFormat, applySingleFormat, persistAll, readSettingsForm, saveLocalMediaEnabled, syncOptionsSummary } from './settings-form';
 import type { BatchFormat } from '../shared/settings';
 import {
   btnDownload,
@@ -32,11 +32,10 @@ import {
   chkZip,
   btnNotion,
   btnObsidian,
+  dest,
   fmtButtons,
-  btnFmtTrigger,
   btnFmtPdf,
   btnDownloadLabel,
-  fmtMenu,
   statusEl,
   chkMetadata,
   chkInlineStats,
@@ -50,7 +49,7 @@ import {
 // Every button the export flows disable while one of them is running, so a
 // second click can't race an in-flight extraction (the format selectors too,
 // so the target format can't change mid-flight).
-const allExportButtons = [btnDownload, btnCopy, btnNotion, btnObsidian, btnFmtTrigger, btnFmtPdf, ...fmtButtons];
+const allExportButtons = [btnDownload, btnCopy, btnNotion, btnObsidian, btnFmtPdf, ...fmtButtons];
 
 function showStatus(
   message: string,
@@ -67,54 +66,69 @@ function showStatus(
   }
 }
 
-// PDF is the Format control's second segment, but not a file format the
-// Download/Copy pipeline knows: it prints. So it is a mode beside the selected
-// format, remembered across popup opens.
+// Where the primary button sends the post. 'file' downloads the selected
+// format; the other three are not file formats the Download/Copy pipeline
+// knows (PDF prints, Notion and Obsidian go through the clipboard), so each is
+// a target beside the selected format, remembered across popup opens.
+type Target = 'file' | 'pdf' | 'notion' | 'obsidian';
+const TARGET_KEY = 'singleTarget';
+// Before Notion and Obsidian became targets, PDF alone was stored as a flag.
 const PDF_MODE_KEY = 'singleFormatPdf';
-let pdfMode = false;
+let target: Target = 'file';
+
+const targetButtons: [Exclude<Target, 'file'>, HTMLButtonElement][] = [
+  ['pdf', btnFmtPdf],
+  ['notion', btnNotion],
+  ['obsidian', btnObsidian],
+];
 
 const t = (key: string, fallback: string): string => chrome.i18n.getMessage(key) || fallback;
 
-// What the primary button does with the current Format selection.
+// What the primary button does with the current selection.
 function primaryLabel(): string {
-  if (pdfMode) return t('primary_pdf', 'Export PDF');
+  if (target === 'pdf') return t('primary_pdf', 'Export PDF');
+  if (target === 'notion') return t('primary_notion', 'Save to Notion');
+  if (target === 'obsidian') return t('primary_obsidian', 'Add to Obsidian');
   const fmt = readSingleFormat();
   if (fmt === 'md') return t('primary_markdown', 'Download Markdown');
   return chrome.i18n.getMessage('primary_format', [fmt.toUpperCase()]) || `Download ${fmt.toUpperCase()}`;
 }
 
-// Reflect the Format selection in the segments and the buttons that depend on it.
+// Reflect the selection in the radio group and the controls that depend on it.
 function syncFormatUi(): void {
   const fmt = readSingleFormat();
-  btnFmtPdf.setAttribute('aria-checked', String(pdfMode));
-  btnFmtPdf.parentElement?.setAttribute('data-pdf', String(pdfMode));
-  btnFmtTrigger.setAttribute('aria-checked', String(!pdfMode && fmt !== 'md'));
+  for (const b of fmtButtons) b.setAttribute('aria-checked', String(target === 'file' && b.dataset.format === fmt));
+  for (const [name, btn] of targetButtons) btn.setAttribute('aria-checked', String(target === name));
+  dest.dataset.target = target;
   btnDownloadLabel.textContent = primaryLabel();
   // A PDF is printed, not text: there is nothing to put on the clipboard.
-  btnCopy.disabled = pdfMode;
+  btnCopy.disabled = target === 'pdf';
+  // Media is saved next to a downloaded Markdown file and nowhere else; the
+  // options row and its summary read this to show that.
+  dest.closest<HTMLElement>('.popup-container')!.dataset.localMedia = String(target === 'file' && fmt === 'md');
+  syncOptionsSummary();
 }
 
-function setPdfMode(on: boolean): void {
-  pdfMode = on;
-  chrome.storage.local.set({ [PDF_MODE_KEY]: on });
+function setTarget(next: Target): void {
+  target = next;
+  chrome.storage.local.set({ [TARGET_KEY]: next });
   syncFormatUi();
 }
 
 type LoadingTarget = 'download' | 'copy' | 'obsidian' | 'pdf' | 'notion';
 
-function setLoading(loading: boolean, target?: LoadingTarget): void {
+function setLoading(loading: boolean, busyTarget?: LoadingTarget): void {
   for (const btn of allExportButtons) btn.disabled = loading;
 
-  // Only the button that was clicked shows the work. PDF runs from the
-  // primary button too.
+  // Only the button that was clicked shows the work. Everything but Copy runs
+  // from the primary button.
   const buttons: [LoadingTarget[], HTMLButtonElement, string, string][] = [
-    [['download', 'pdf'], btnDownload, primaryLabel(), target === 'pdf' ? t('rendering_pdf', 'Rendering PDF…') : t('extracting', 'Extracting…')],
-    [['copy'], btnCopy, t('btn_copy', 'Copy'), t('extracting', 'Extracting…')],
-    [['notion'], btnNotion, 'Notion', t('extracting', 'Extracting…')],
-    [['obsidian'], btnObsidian, 'Obsidian', t('extracting', 'Extracting…')],
+    [['download', 'pdf', 'notion', 'obsidian'], btnDownload, primaryLabel(), busyTarget === 'pdf' ? t('rendering_pdf', 'Rendering PDF…') : t('extracting', 'Extracting…')],
+    // Copy is an icon: its pulse shows the work, there is no label to change.
+    [['copy'], btnCopy, '', ''],
   ];
   for (const [targets, btn, idle, busy] of buttons) {
-    const active = loading && (!target || targets.includes(target));
+    const active = loading && (!busyTarget || targets.includes(busyTarget));
     btn.classList.toggle('loading', active);
     const label = btn.querySelector('.btn-label');
     if (label) label.textContent = active ? busy : idle;
@@ -317,7 +331,9 @@ export function initActions(): void {
   // '.md' runs the full Markdown pipeline (frontmatter, local images, filename
   // template); the other four go through buildFormatExport.
   btnDownload.addEventListener('click', () => {
-    if (pdfMode) return void runPdfExport();
+    if (target === 'pdf') return void runPdfExport();
+    if (target === 'notion') return void runNotionCopy();
+    if (target === 'obsidian') return void runObsidianExport();
     const fmt = readSingleFormat();
     if (fmt === 'md') void runMarkdownDownload();
     else void runFormatExport(fmt, 'download');
@@ -328,20 +344,34 @@ export function initActions(): void {
     else void runFormatExport(fmt, 'copy');
   });
 
-  // ─── Format selector: activate + persist the clicked format ───
+  // ─── Save to: activate + persist the clicked format or target ───
   for (const btn of fmtButtons) {
     btn.addEventListener('click', () => {
       applySingleFormat(btn.dataset.format as BatchFormat);
       persistAll();
-      setPdfMode(false);
-      // Markdown is a segment, not a menu item: the menu may not be open.
-      if (fmtMenu.matches(':popover-open')) fmtMenu.hidePopover();
+      setTarget('file');
     });
   }
-  btnFmtPdf.addEventListener('click', () => setPdfMode(true));
-  chrome.storage.local.get(PDF_MODE_KEY, (res) => {
-    pdfMode = res?.[PDF_MODE_KEY] === true;
+  for (const [name, btn] of targetButtons) btn.addEventListener('click', () => setTarget(name));
+  // The saved format arrives with the settings, after this module is wired.
+  window.addEventListener('plume-format-changed', syncFormatUi);
+  chrome.storage.local.get([TARGET_KEY, PDF_MODE_KEY], (res) => {
+    const saved = res?.[TARGET_KEY];
+    if (saved === 'pdf' || saved === 'notion' || saved === 'obsidian') target = saved;
+    else if (saved !== 'file' && res?.[PDF_MODE_KEY] === true) target = 'pdf';
     syncFormatUi();
+  });
+
+  // Arrow keys move through the radio group, as in a native one.
+  const radios = Array.from(dest.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+  dest.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const i = radios.indexOf(document.activeElement as HTMLButtonElement);
+    if (!step || i < 0) return;
+    e.preventDefault();
+    const next = radios[(i + step + radios.length) % radios.length];
+    next.focus();
+    next.click();
   });
 
   // ⌘↩ runs the primary action of the visible mode.
@@ -354,71 +384,54 @@ export function initActions(): void {
     e.preventDefault();
     primary.click();
   });
-  fmtMenu.addEventListener('toggle', (e) => {
-    if ((e as ToggleEvent).newState === 'open') {
-      // Under the More segment, right edges aligned.
-      const r = btnFmtTrigger.getBoundingClientRect();
-      fmtMenu.style.top = `${r.bottom + 5}px`;
-      fmtMenu.style.left = `${Math.max(8, r.right - fmtMenu.offsetWidth)}px`;
-      fmtButtons.find((b) => b.getAttribute('aria-checked') === 'true')?.focus();
-    }
-  });
-  fmtMenu.addEventListener('keydown', (e) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const i = fmtButtons.indexOf(document.activeElement as HTMLButtonElement);
-    fmtButtons[(i + step + fmtButtons.length) % fmtButtons.length].focus();
-  });
+}
 
-  // ─── Notion: the post as Markdown on the clipboard, ready to paste ───
-  // Notion turns pasted Markdown into blocks, but shows a YAML metadata block
-  // as plain text, so this copy leaves it out.
-  btnNotion.addEventListener('click', async () => {
-    setLoading(true, 'notion');
-    statusEl.className = 'status hidden';
+// ─── Notion: the post as Markdown on the clipboard, ready to paste ───
+// Notion turns pasted Markdown into blocks, but shows a YAML metadata block
+// as plain text, so this copy leaves it out.
+async function runNotionCopy(): Promise<void> {
+  setLoading(true, 'notion');
+  statusEl.className = 'status hidden';
+  try {
+    const data = await extractContent('copy', 'md');
+    const result = postProcess(data, { ...markdownOptions(readSettingsForm(), 'copy'), includeMetadata: false });
+    claimExport();
+    await navigator.clipboard.writeText(result.markdown);
+    showStatus(`✓ ${t('notion_copied', 'Copied. Paste it into a Notion page.')}`, 'success');
+    setLoading(false);
+  } catch (err) {
+    handleExtractionError(err);
+  }
+}
+
+// ─── Add to Obsidian Flow ───
+async function runObsidianExport(): Promise<void> {
+  setLoading(true, 'obsidian');
+  statusEl.className = 'status hidden';
+
+  try {
+    const result = await extractMarkdown('obsidian');
+    claimExport();
+    const vault = txtObsidianVault.value.trim();
+    const folder = txtObsidianFolder.value.trim();
+    const url = buildObsidianUrl(result.filename, vault, folder);
+    // Obsidian reads the note from the clipboard. If the copy failed,
+    // opening it would make a note out of whatever the clipboard held before.
     try {
-      const data = await extractContent('copy', 'md');
-      const result = postProcess(data, { ...markdownOptions(readSettingsForm(), 'copy'), includeMetadata: false });
-      claimExport();
       await navigator.clipboard.writeText(result.markdown);
-      showStatus(`✓ ${t('notion_copied', 'Copied. Paste it into a Notion page.')}`, 'success');
-      setLoading(false);
-    } catch (err) {
-      handleExtractionError(err);
+    } catch {
+      throw new Error(chrome.i18n.getMessage('obsidian_copy_failed') || 'Couldn’t copy the note to the clipboard, so Obsidian wasn’t opened. Try again.');
     }
-  });
 
-  // ─── Add to Obsidian Flow ───
-  btnObsidian.addEventListener('click', async () => {
-    setLoading(true, 'obsidian');
-    statusEl.className = 'status hidden';
+    // Navigate the popup itself to the obsidian:// URL. The OS handler picks
+    // it up; the popup closes either way, so we don't leave a blank tab.
+    window.location.href = url;
 
-    try {
-      const result = await extractMarkdown('obsidian');
-      claimExport();
-      const vault = txtObsidianVault.value.trim();
-      const folder = txtObsidianFolder.value.trim();
-      const url = buildObsidianUrl(result.filename, vault, folder);
-      // Obsidian reads the note from the clipboard. If the copy failed,
-      // opening it would make a note out of whatever the clipboard held before.
-      try {
-        await navigator.clipboard.writeText(result.markdown);
-      } catch {
-        throw new Error(chrome.i18n.getMessage('obsidian_copy_failed') || 'Couldn’t copy the note to the clipboard, so Obsidian wasn’t opened. Try again.');
-      }
-
-      // Navigate the popup itself to the obsidian:// URL. The OS handler picks
-      // it up; the popup closes either way, so we don't leave a blank tab.
-      window.location.href = url;
-
-      showStatus(`✓ ${chrome.i18n.getMessage('obsidian_opened') || 'Note copied to clipboard. Opening Obsidian…'}`, 'success');
-      setLoading(false);
-    } catch (err) {
-      handleExtractionError(err);
-    }
-  });
-
+    showStatus(`✓ ${chrome.i18n.getMessage('obsidian_opened') || 'Note copied to clipboard. Opening Obsidian…'}`, 'success');
+    setLoading(false);
+  } catch (err) {
+    handleExtractionError(err);
+  }
 }
 
 // ─── PDF: the content script renders the post and opens the print page ───

@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "Xの投稿、スレッド、記事をMarkdown、PDF、HTML、JSON、CSVで保存します。ローカルで動作し、アカウントもトラッキングも不要です。"
   },
-  "tagline": {
-    "message": "Xの投稿をMarkdown、PDF、Notionに保存"
-  },
   "btn_copy": {
     "message": "コピー"
   },
@@ -318,10 +315,7 @@
     "message": "抽出中…"
   },
   "group_export": {
-    "message": "エクスポートオプション"
-  },
-  "group_single": {
-    "message": "単体エクスポート"
+    "message": "オプション"
   },
   "group_downloads": {
     "message": "ダウンロード"
@@ -599,9 +593,6 @@
   "primary_format": {
     "message": "$1をダウンロード"
   },
-  "preview_detected": {
-    "message": "検出済み"
-  },
   "preview_post": {
     "message": "投稿"
   },
@@ -611,22 +602,43 @@
   "preview_article": {
     "message": "記事"
   },
-  "preview_image_one": {
-    "message": "画像1枚"
-  },
-  "preview_images": {
-    "message": "画像$1枚"
-  },
-  "preview_video_one": {
-    "message": "動画1本"
-  },
-  "preview_videos": {
-    "message": "動画$1本"
-  },
   "btn_notion_hint": {
     "message": "メタデータブロックなしのMarkdownとして投稿をコピーします。Notionのページに貼り付けてください。"
   },
   "notion_copied": {
     "message": "コピーしました。Notionのページに貼り付けてください。"
+  },
+  "dest_label": {
+    "message": "保存先"
+  },
+  "primary_notion": {
+    "message": "Notionに保存"
+  },
+  "primary_obsidian": {
+    "message": "Obsidianに追加"
+  },
+  "opt_save_local_na": {
+    "message": "Markdownのみ"
+  },
+  "opts_sum_images": {
+    "message": "画像を保存"
+  },
+  "opts_sum_media": {
+    "message": "メディアを保存"
+  },
+  "opts_sum_metadata": {
+    "message": "メタデータ"
+  },
+  "opts_sum_stats": {
+    "message": "統計"
+  },
+  "opts_sum_zip": {
+    "message": "ZIP"
+  },
+  "opts_sum_none": {
+    "message": "標準"
+  },
+  "batch_background": {
+    "message": "バックグラウンドで実行"
   }
 }

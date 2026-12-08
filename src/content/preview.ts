@@ -41,6 +41,10 @@ export function summarize(doc: Document): PagePreviewResponse {
     posts: tweets.length,
     images: media.filter((m) => m.kind === 'image').length,
     videos: media.filter((m) => m.kind !== 'image').length,
+    thumbs: media
+      .map((m) => (m.kind === 'image' ? m.url : m.posterUrl))
+      .filter((url): url is string => !!url)
+      .slice(0, 4),
   };
 }
 

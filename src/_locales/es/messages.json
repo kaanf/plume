@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "Guarda publicaciones, hilos y artículos de X como Markdown, PDF, HTML, JSON o CSV. Funciona en local, sin cuenta y sin rastreo."
   },
-  "tagline": {
-    "message": "Guarda publicaciones de X en Markdown, PDF o Notion"
-  },
   "btn_copy": {
     "message": "Copiar"
   },
@@ -318,10 +315,7 @@
     "message": "Extrayendo…"
   },
   "group_export": {
-    "message": "Opciones de exportación"
-  },
-  "group_single": {
-    "message": "Exportación individual"
+    "message": "Opciones"
   },
   "group_downloads": {
     "message": "Descargas"
@@ -599,9 +593,6 @@
   "primary_format": {
     "message": "Descargar $1"
   },
-  "preview_detected": {
-    "message": "Detectado"
-  },
   "preview_post": {
     "message": "Publicación"
   },
@@ -611,22 +602,43 @@
   "preview_article": {
     "message": "Artículo"
   },
-  "preview_image_one": {
-    "message": "1 imagen"
-  },
-  "preview_images": {
-    "message": "$1 imágenes"
-  },
-  "preview_video_one": {
-    "message": "1 vídeo"
-  },
-  "preview_videos": {
-    "message": "$1 vídeos"
-  },
   "btn_notion_hint": {
     "message": "Copia la publicación como Markdown sin el bloque de metadatos. Pégala en una página de Notion."
   },
   "notion_copied": {
     "message": "Copiado. Pégalo en una página de Notion."
+  },
+  "dest_label": {
+    "message": "Guardar en"
+  },
+  "primary_notion": {
+    "message": "Guardar en Notion"
+  },
+  "primary_obsidian": {
+    "message": "Añadir a Obsidian"
+  },
+  "opt_save_local_na": {
+    "message": "Solo con Markdown"
+  },
+  "opts_sum_images": {
+    "message": "Imágenes guardadas"
+  },
+  "opts_sum_media": {
+    "message": "Multimedia guardada"
+  },
+  "opts_sum_metadata": {
+    "message": "Metadatos"
+  },
+  "opts_sum_stats": {
+    "message": "Estadísticas"
+  },
+  "opts_sum_zip": {
+    "message": "ZIP"
+  },
+  "opts_sum_none": {
+    "message": "Por defecto"
+  },
+  "batch_background": {
+    "message": "Se ejecuta en segundo plano"
   }
 }

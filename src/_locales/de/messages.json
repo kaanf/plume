@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "Speichert Beiträge, Threads und Artikel von X als Markdown, PDF, HTML, JSON oder CSV. Arbeitet lokal, ohne Konto und ohne Tracking."
   },
-  "tagline": {
-    "message": "Beiträge von X als Markdown, PDF oder für Notion speichern"
-  },
   "btn_copy": {
     "message": "Kopieren"
   },
@@ -318,10 +315,7 @@
     "message": "Wird extrahiert…"
   },
   "group_export": {
-    "message": "Exportoptionen"
-  },
-  "group_single": {
-    "message": "Einzelexport"
+    "message": "Optionen"
   },
   "group_downloads": {
     "message": "Downloads"
@@ -599,9 +593,6 @@
   "primary_format": {
     "message": "$1 laden"
   },
-  "preview_detected": {
-    "message": "Erkannt"
-  },
   "preview_post": {
     "message": "Beitrag"
   },
@@ -611,22 +602,43 @@
   "preview_article": {
     "message": "Artikel"
   },
-  "preview_image_one": {
-    "message": "1 Bild"
-  },
-  "preview_images": {
-    "message": "$1 Bilder"
-  },
-  "preview_video_one": {
-    "message": "1 Video"
-  },
-  "preview_videos": {
-    "message": "$1 Videos"
-  },
   "btn_notion_hint": {
     "message": "Kopiert den Beitrag als Markdown ohne Metadatenblock. Füge ihn in eine Notion-Seite ein."
   },
   "notion_copied": {
     "message": "Kopiert. Füge es in eine Notion-Seite ein."
+  },
+  "dest_label": {
+    "message": "Sichern in"
+  },
+  "primary_notion": {
+    "message": "In Notion sichern"
+  },
+  "primary_obsidian": {
+    "message": "Zu Obsidian hinzufügen"
+  },
+  "opt_save_local_na": {
+    "message": "Nur für Markdown"
+  },
+  "opts_sum_images": {
+    "message": "Bilder gesichert"
+  },
+  "opts_sum_media": {
+    "message": "Medien gesichert"
+  },
+  "opts_sum_metadata": {
+    "message": "Metadaten"
+  },
+  "opts_sum_stats": {
+    "message": "Zahlen"
+  },
+  "opts_sum_zip": {
+    "message": "ZIP"
+  },
+  "opts_sum_none": {
+    "message": "Standard"
+  },
+  "batch_background": {
+    "message": "Läuft im Hintergrund"
   }
 }

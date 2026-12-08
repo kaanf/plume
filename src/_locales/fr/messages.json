@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "Enregistre les posts, fils et articles de X en Markdown, PDF, HTML, JSON ou CSV. Fonctionne en local, sans compte ni pistage."
   },
-  "tagline": {
-    "message": "Enregistrez des posts de X en Markdown, PDF ou Notion"
-  },
   "btn_copy": {
     "message": "Copier"
   },
@@ -318,10 +315,7 @@
     "message": "Extraction…"
   },
   "group_export": {
-    "message": "Options d’export"
-  },
-  "group_single": {
-    "message": "Export unique"
+    "message": "Options"
   },
   "group_downloads": {
     "message": "Téléchargements"
@@ -599,9 +593,6 @@
   "primary_format": {
     "message": "Télécharger en $1"
   },
-  "preview_detected": {
-    "message": "Détecté"
-  },
   "preview_post": {
     "message": "Post"
   },
@@ -611,22 +602,43 @@
   "preview_article": {
     "message": "Article"
   },
-  "preview_image_one": {
-    "message": "1 image"
-  },
-  "preview_images": {
-    "message": "$1 images"
-  },
-  "preview_video_one": {
-    "message": "1 vidéo"
-  },
-  "preview_videos": {
-    "message": "$1 vidéos"
-  },
   "btn_notion_hint": {
     "message": "Copie le post en Markdown sans le bloc de métadonnées. Collez-le dans une page Notion."
   },
   "notion_copied": {
     "message": "Copié. Collez-le dans une page Notion."
+  },
+  "dest_label": {
+    "message": "Enregistrer dans"
+  },
+  "primary_notion": {
+    "message": "Enregistrer dans Notion"
+  },
+  "primary_obsidian": {
+    "message": "Ajouter à Obsidian"
+  },
+  "opt_save_local_na": {
+    "message": "Markdown uniquement"
+  },
+  "opts_sum_images": {
+    "message": "Images enregistrées"
+  },
+  "opts_sum_media": {
+    "message": "Médias enregistrés"
+  },
+  "opts_sum_metadata": {
+    "message": "Métadonnées"
+  },
+  "opts_sum_stats": {
+    "message": "Statistiques"
+  },
+  "opts_sum_zip": {
+    "message": "ZIP"
+  },
+  "opts_sum_none": {
+    "message": "Par défaut"
+  },
+  "batch_background": {
+    "message": "S’exécute en arrière-plan"
   }
 }

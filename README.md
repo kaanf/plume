@@ -64,11 +64,12 @@ Pull, run `npm run package` again, and open the app once more. Reload any x.com 
 
 Open a post, thread, or article on x.com and click the plume icon.
 
-- **Format** chooses what the main button does: Markdown, PDF, or one of HTML, JSON, CSV, and TXT under More. Command-Return runs it.
-- **Copy** puts the chosen format on the clipboard.
+- **Save to** chooses what the main button does. The four tiles are Markdown, PDF, Notion, and TXT; the More row under them holds HTML, JSON, CSV, and Obsidian. Command-Return runs it.
 - **Notion** copies the post as Markdown without the metadata block, ready to paste into a Notion page.
 - **Obsidian** copies the note and opens Obsidian to create it. This replaces what was on your clipboard.
-- **Export options** hold the per-export switches. The gear holds what you set once: download subfolder, filename template, Obsidian vault, frontmatter fields.
+- **Copy**, the button beside the main one, puts the chosen format on the clipboard.
+- **Options** hold the per-export switches; the collapsed row names the ones that are on. The button at the top right holds what you set once: download subfolder, filename template, Obsidian vault, frontmatter fields.
+- **Batch export**, at the bottom, opens the batch view.
 
 Files go to `~/Downloads`. They are written by the plume app rather than by Safari, so they do not appear in Safari's downloads list.
 

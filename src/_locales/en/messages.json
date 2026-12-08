@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "Save posts, threads and articles from X as Markdown, PDF, HTML, JSON or CSV. Works locally, with no account and no tracking."
   },
-  "tagline": {
-    "message": "Save posts from X to Markdown, PDF or Notion"
-  },
   "btn_copy": {
     "message": "Copy"
   },
@@ -327,10 +324,7 @@
     "message": "Extracting…"
   },
   "group_export": {
-    "message": "Export options"
-  },
-  "group_single": {
-    "message": "Single export"
+    "message": "Options"
   },
   "group_downloads": {
     "message": "Downloads"
@@ -608,9 +602,6 @@
   "primary_format": {
     "message": "Download $1"
   },
-  "preview_detected": {
-    "message": "Detected"
-  },
   "preview_post": {
     "message": "Post"
   },
@@ -620,22 +611,43 @@
   "preview_article": {
     "message": "Article"
   },
-  "preview_image_one": {
-    "message": "1 image"
-  },
-  "preview_images": {
-    "message": "$1 images"
-  },
-  "preview_video_one": {
-    "message": "1 video"
-  },
-  "preview_videos": {
-    "message": "$1 videos"
-  },
   "btn_notion_hint": {
     "message": "Copies the post as Markdown without the metadata block. Paste it into a Notion page."
   },
   "notion_copied": {
     "message": "Copied. Paste it into a Notion page."
+  },
+  "dest_label": {
+    "message": "Save to"
+  },
+  "primary_notion": {
+    "message": "Save to Notion"
+  },
+  "primary_obsidian": {
+    "message": "Add to Obsidian"
+  },
+  "opt_save_local_na": {
+    "message": "Markdown only"
+  },
+  "opts_sum_images": {
+    "message": "Images saved"
+  },
+  "opts_sum_media": {
+    "message": "Media saved"
+  },
+  "opts_sum_metadata": {
+    "message": "Metadata"
+  },
+  "opts_sum_stats": {
+    "message": "Stats"
+  },
+  "opts_sum_zip": {
+    "message": "Zip"
+  },
+  "opts_sum_none": {
+    "message": "Defaults"
+  },
+  "batch_background": {
+    "message": "Runs in the background"
   }
 }

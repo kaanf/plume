@@ -8,26 +8,25 @@ import { syncBatchEngineVisibility } from './batch-engine-ui';
 const EXPORT_MODE_KEY = 'lastExportMode';
 const OPEN_KEY = 'exportSettingsOpen';
 
-const tabSingle = document.getElementById('tab-mode-single');
-const tabBatch = document.getElementById('tab-mode-batch');
+// Batch is entered from the footer link and left with the header's back button.
+const toSingle = document.getElementById('tab-mode-single');
+const toBatch = document.getElementById('tab-mode-batch');
+const container = document.querySelector<HTMLElement>('.popup-container');
 const panelSingle = document.getElementById('panel-single');
 const panelBatch = document.getElementById('batch-section');
 // Format + output controls only apply to batch runs, so they ride with the mode.
 const batchFormatControls = document.getElementById('batch-format-controls');
-// Export settings is collapsible; default expanded in Single, collapsed in Batch
-// (Batch adds the engine selector + source tabs + progress, so it needs the vertical room).
-// Those are only defaults — the user's own fold, per mode, is remembered below.
+// Export settings is collapsible and starts collapsed: its summary row names
+// what is switched on. The user's own fold, per mode, is remembered below.
 const exportSettings = document.getElementById('export-settings') as HTMLDetailsElement | null;
 const exportOptions = exportSettings?.parentElement;
-const openState = { single: true, batch: false };
+const openState = { single: false, batch: false };
 let currentSingle = true;
 
 export function setExportMode(single: boolean, persist = true): void {
   currentSingle = single;
-  tabSingle?.classList.toggle('active', single);
-  tabBatch?.classList.toggle('active', !single);
-  tabSingle?.setAttribute('aria-selected', String(single));
-  tabBatch?.setAttribute('aria-selected', String(!single));
+  // The header, the footer, and the options row lay out per mode from this.
+  if (container) container.dataset.mode = single ? 'single' : 'batch';
   panelSingle?.classList.toggle('hidden', !single);
   panelBatch?.classList.toggle('hidden', single);
   batchFormatControls?.classList.toggle('hidden', single);
@@ -48,8 +47,8 @@ export function setExportMode(single: boolean, persist = true): void {
 }
 
 export function initExportModeTabs(): void {
-  tabSingle?.addEventListener('click', () => setExportMode(true));
-  tabBatch?.addEventListener('click', () => setExportMode(false));
+  toSingle?.addEventListener('click', () => setExportMode(true));
+  toBatch?.addEventListener('click', () => setExportMode(false));
   // Remember the fold the user leaves each mode in, so it survives re-open.
   exportSettings?.addEventListener('toggle', () => {
     openState[currentSingle ? 'single' : 'batch'] = exportSettings.open;

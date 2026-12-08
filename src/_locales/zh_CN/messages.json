@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "将 X 上的帖子、串和文章保存为 Markdown、PDF、HTML、JSON 或 CSV。完全在本地运行，无需账号，不做跟踪。"
   },
-  "tagline": {
-    "message": "将 X 上的帖子保存为 Markdown、PDF 或存入 Notion"
-  },
   "btn_copy": {
     "message": "复制"
   },
@@ -318,10 +315,7 @@
     "message": "提取中…"
   },
   "group_export": {
-    "message": "导出选项"
-  },
-  "group_single": {
-    "message": "单条导出"
+    "message": "选项"
   },
   "group_downloads": {
     "message": "下载"
@@ -599,9 +593,6 @@
   "primary_format": {
     "message": "下载 $1"
   },
-  "preview_detected": {
-    "message": "已识别"
-  },
   "preview_post": {
     "message": "帖子"
   },
@@ -611,22 +602,43 @@
   "preview_article": {
     "message": "文章"
   },
-  "preview_image_one": {
-    "message": "1 张图片"
-  },
-  "preview_images": {
-    "message": "$1 张图片"
-  },
-  "preview_video_one": {
-    "message": "1 个视频"
-  },
-  "preview_videos": {
-    "message": "$1 个视频"
-  },
   "btn_notion_hint": {
     "message": "以 Markdown 复制帖子，不含元数据块。粘贴到 Notion 页面即可。"
   },
   "notion_copied": {
     "message": "已复制。粘贴到 Notion 页面即可。"
+  },
+  "dest_label": {
+    "message": "保存到"
+  },
+  "primary_notion": {
+    "message": "保存到 Notion"
+  },
+  "primary_obsidian": {
+    "message": "添加到 Obsidian"
+  },
+  "opt_save_local_na": {
+    "message": "仅限 Markdown"
+  },
+  "opts_sum_images": {
+    "message": "保存图片"
+  },
+  "opts_sum_media": {
+    "message": "保存媒体"
+  },
+  "opts_sum_metadata": {
+    "message": "元数据"
+  },
+  "opts_sum_stats": {
+    "message": "互动数据"
+  },
+  "opts_sum_zip": {
+    "message": "ZIP"
+  },
+  "opts_sum_none": {
+    "message": "默认"
+  },
+  "batch_background": {
+    "message": "在后台运行"
   }
 }

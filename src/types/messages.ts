@@ -399,6 +399,8 @@ export interface PagePreviewResponse {
   posts?: number;
   images?: number;
   videos?: number;
+  // Up to four of the post's pictures (a video's poster), in order.
+  thumbs?: string[];
 }
 
 export type MessageRequest =

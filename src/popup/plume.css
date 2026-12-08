@@ -1,16 +1,16 @@
 /* ─── plume ────────────────────────────────────────────────────
  * The look of the popover. popup.css holds the structure and the states the
  * scripts toggle; this file, appended to it at build time, is the visual
- * layer: a macOS popover in the system font, with grouped rows, recessed
- * segmented controls, and one blue for actions.
+ * layer: a macOS popover in the system font, with quiet filled surfaces,
+ * hairline dividers, and one blue for the selection and the action.
  * ────────────────────────────────────────────────────────────── */
 
 :root {
   color-scheme: light dark;
 
-  --pop: #f5f5f7;
-  --group: #ffffff;
-  --track: #e3e3e8;
+  --pop: #ffffff;
+  --group: #f4f4f6;
+  --track: #e8e8ed;
   --seg-on: #ffffff;
   --seg-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.14);
   --text: #1d1d1f;
@@ -29,7 +29,7 @@
   /* The names popup.css reads. */
   --accent: #007aff;
   --accent-hover: #0068d9;
-  --accent-tint: rgba(0, 122, 255, 0.12);
+  --accent-tint: rgba(0, 122, 255, 0.09);
   --accent-glow: rgba(0, 122, 255, 0.4);
   --bg-primary: var(--pop);
   --bg-elevated: var(--group);
@@ -60,10 +60,10 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --pop: #1c1c1e;
-    --group: #2c2c2e;
-    --track: #3a3a3c;
-    --seg-on: #636366;
+    --pop: #232326;
+    --group: rgba(255, 255, 255, 0.055);
+    --track: rgba(255, 255, 255, 0.1);
+    --seg-on: rgba(255, 255, 255, 0.16);
     --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     --text: #f5f5f7;
     --sub: #98989d;
@@ -80,7 +80,7 @@
 
     --accent: #0a84ff;
     --accent-hover: #3d9bff;
-    --accent-tint: rgba(10, 132, 255, 0.18);
+    --accent-tint: rgba(10, 132, 255, 0.16);
     --accent-glow: rgba(10, 132, 255, 0.5);
     --bg-hover: rgba(255, 255, 255, 0.07);
     --success-bg: rgba(48, 209, 88, 0.16);
@@ -95,7 +95,7 @@
 
 /* ─── Base ──────────────────────────────────────────────────── */
 body {
-  width: 360px;
+  width: 340px;
   font-size: 13px;
   line-height: 18px;
   cursor: default;
@@ -149,43 +149,68 @@ select {
 }
 
 /* ─── Header ────────────────────────────────────────────────── */
+/* Single: the mark and the name. Batch: a back button and the view's title. */
 .popup-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 12px 12px 14px;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px 0 16px;
   text-align: start;
 }
 
 .logo-icon {
-  width: 30px;
-  height: 30px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   border-radius: 0;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
-}
-
-.logo-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.logo-text {
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
   color: var(--text);
 }
 
-.tagline {
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0;
-  color: var(--sub);
+.logo-text {
+  flex: 1;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.header-back {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -6px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+}
+
+.header-back svg {
+  width: 16px;
+  height: 16px;
+}
+
+.header-back:active {
+  background: var(--track);
+}
+
+.header-title {
+  flex: 1;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.popup-container[data-mode="single"] :is(.header-back, .header-title),
+.popup-container[data-mode="batch"] :is(.logo-icon, .logo-text) {
+  display: none;
 }
 
 .btn-settings-icon,
@@ -219,12 +244,10 @@ select {
 }
 
 /* ─── Segmented controls ────────────────────────────────────── */
-/* Export mode, format, batch source, engine, fetch mode, and the small radio
- * groups in the rows: a recessed track whose selected segment is raised. */
-.export-tabs,
+/* Batch source, engine, fetch mode, and the small radio groups in the rows:
+ * a recessed track whose selected segment is raised. */
 .batch-tabs,
 :is(.batch-mode, .fast-seg),
-.fmt-seg,
 .segmented {
   display: flex;
   gap: 2px;
@@ -237,16 +260,13 @@ select {
   overflow: visible;
 }
 
-.fmt-seg,
 .segmented {
   border-radius: 7px;
 }
 
-.export-tab,
 .batch-tab,
 .mode-seg-btn,
 .fast-seg-btn,
-.fmt-seg-btn,
 .seg-label {
   flex: 1;
   display: flex;
@@ -265,7 +285,6 @@ select {
   transition: background var(--transition);
 }
 
-.fmt-seg-btn,
 .mode-seg-btn,
 .fast-seg-btn {
   height: 24px;
@@ -283,10 +302,8 @@ select {
   background: transparent;
 }
 
-.export-tab.active,
 .batch-tab.active,
 :is(.mode-seg-btn, .fast-seg-btn).active,
-.fmt-seg-btn[aria-checked="true"],
 .seg-input:checked + .seg-label,
 .seg-input:checked + .seg-label:hover,
 .seg-input:checked:disabled + .seg-label {
@@ -294,14 +311,6 @@ select {
   box-shadow: var(--seg-shadow);
   color: var(--text);
   font-weight: 600;
-}
-
-/* PDF selected: Markdown keeps its aria-checked (it is still the format
- * Copy would use), but only one segment may look selected. */
-.fmt-seg[data-pdf="true"] .btn-fmt[aria-checked="true"] {
-  background: transparent;
-  box-shadow: none;
-  font-weight: 400;
 }
 
 .batch-tab:hover:not(:disabled):not(.active) {
@@ -323,12 +332,10 @@ select {
 .page-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 10px;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
   background: var(--group);
-  box-shadow: 0 0 0 0.5px var(--hair);
 }
 
 .page-card-head {
@@ -339,12 +346,12 @@ select {
 
 .page-card-avatar {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 14px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
   background: var(--track);
   color: var(--text);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -382,63 +389,70 @@ select {
   color: var(--sub);
 }
 
-.page-card-status {
+.page-card-kind {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
   font-size: 11px;
   line-height: 14px;
   color: var(--sub);
 }
 
-.page-card-status svg {
-  width: 12px;
-  height: 12px;
-  color: var(--ok);
-}
-
 .page-card-text {
   margin: 0;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 19px;
   color: var(--text);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   -webkit-user-select: text;
   user-select: text;
 }
 
-.page-card-stats {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--sub);
-}
-
-.page-card-stat {
-  display: flex;
-  align-items: center;
+/* The post's pictures: one strip, rounded at its two ends. */
+.page-card-media {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
-.page-card-stat svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.page-card-media:empty {
+  display: none;
+}
+
+.page-card-media > * {
+  height: 44px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.page-card-media > :first-child {
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+}
+
+.page-card-media > :last-child {
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+}
+
+.page-card-media img {
+  width: 100%;
+  object-fit: cover;
+}
+
+.page-card-media span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
 }
 
 /* No post on this page yet: only the hint line shows. */
-.page-card:not([data-state="found"]) :is(.page-card-head, .page-card-stats) {
+.page-card:not([data-state="found"]) :is(.page-card-head, .page-card-media) {
   display: none;
 }
 
@@ -446,111 +460,106 @@ select {
   color: var(--sub);
 }
 
-/* ─── Format row and actions ────────────────────────────────── */
+/* ─── Save to and actions ───────────────────────────────────── */
 .export-panel {
-  gap: 8px;
+  gap: 0;
 }
 
-.format-row {
-  position: relative;
+.dest {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dest-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dest-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 60px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--group);
+  color: var(--text);
+  font: 500 11px/14px var(--font);
+  transition: background 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.dest-tile .btn-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.dest-tile[aria-checked="true"] {
+  background: var(--accent-tint);
+  color: var(--link);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* The formats and the one target that didn't earn a tile. */
+.dest-more {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 2px;
   padding-inline-start: 4px;
 }
 
-.format-label {
-  flex: 1;
-  font-size: 13px;
-  color: var(--text);
-}
-
-.fmt-seg {
-  flex: none;
-  min-width: 204px;
-}
-
-.fmt-trigger-chevron {
-  width: 10px;
-  height: 10px;
+.dest-more-label {
+  margin-inline-end: 6px;
+  font-size: 11px;
+  line-height: 14px;
   color: var(--sub);
-  transition: none;
 }
 
-.btn-fmt-trigger,
-.btn-fmt-trigger:hover {
-  flex-direction: row;
-  position: static;
-}
-
-.btn-fmt-trigger::before {
-  display: none;
-}
-
-.fmt-menu {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  min-width: 132px;
-  gap: 0;
-  padding: 5px;
+.dest-chip {
+  height: 22px;
+  padding: 0 8px;
   border: none;
-  border-radius: 9px;
-  background: var(--menu);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: var(--menu-shadow);
-}
-
-.fmt-menu:popover-open {
-  flex-direction: column;
-}
-
-.fmt-menu .btn-fmt {
-  flex: none;
-  flex-direction: row;
-  justify-content: flex-start;
-  gap: 7px;
-  height: 24px;
-  padding: 0 10px 0 24px;
-  border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 400;
-  position: relative;
-  transition: none;
-}
-
-.fmt-menu .btn-fmt .btn-icon {
-  width: 14px;
-  height: 14px;
   color: var(--sub);
+  font: 500 11px/14px var(--font);
+  transition: background 150ms ease-out;
 }
 
-.fmt-menu .btn-fmt:is(:hover, :focus-visible) {
-  background: var(--accent);
-  color: #fff;
-  outline: none;
+.dest-chip:active:not(:disabled) {
+  background: var(--group);
 }
 
-.fmt-menu .btn-fmt:is(:hover, :focus-visible) .btn-icon {
-  color: #fff;
+.dest-chip[aria-checked="true"] {
+  background: var(--accent-tint);
+  color: var(--link);
 }
 
-.fmt-menu .btn-fmt[aria-checked="true"]::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 6px;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  background: currentColor;
-  -webkit-mask: var(--icon-check) center / contain no-repeat;
-  mask: var(--icon-check) center / contain no-repeat;
+:is(.dest-tile, .dest-chip):disabled {
+  opacity: 0.45;
+}
+
+/* Tooltips grow toward the popover's middle from whichever half they are in. */
+:is(.dest-tile, .dest-chip)[data-tooltip]::after {
+  left: auto;
+  right: auto;
+  inset-inline-start: 0;
+  max-width: 220px;
+  transform: translateY(2px);
+}
+
+:is(.dest-tile:nth-child(n + 3), #btn-obsidian)[data-tooltip]::after {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+:is(.dest-tile, .dest-chip)[data-tooltip]:is(:hover, :focus-visible)::after {
+  transform: translateY(0);
 }
 
 /* Push buttons */
@@ -568,10 +577,10 @@ select {
   flex: 1 1 0;
   gap: 6px;
   min-width: 0;
-  height: 30px;
+  height: 38px;
   padding: 0 8px;
   border: none;
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--btn);
   color: var(--text);
   box-shadow: var(--btn-shadow);
@@ -620,16 +629,24 @@ select {
 .btn-primary:hover,
 .btn-batch,
 .btn-batch:hover {
-  flex: none;
+  flex: 1 1 0;
   position: relative;
-  width: 100%;
-  height: 34px;
+  width: auto;
+  height: 38px;
+  gap: 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--accent);
   color: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
   font-weight: 600;
+}
+
+/* Batch stacks its controls: there the button is a full-width row. */
+.btn-batch,
+.btn-batch:hover {
+  flex: none;
+  width: 100%;
 }
 
 .btn-primary:active:not(:disabled),
@@ -645,12 +662,8 @@ select {
 }
 
 .btn-key {
-  position: absolute;
-  inset-inline-end: 8px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
   font: 500 11px/14px var(--font);
+  opacity: 0.7;
 }
 
 .btn-primary.loading .btn-key {
@@ -672,14 +685,32 @@ select {
 }
 
 .action-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
 }
 
-.export-picker > button,
 .action-row .btn-action {
   min-height: 0;
+}
+
+.btn-copy,
+.btn-copy:hover {
+  flex: none;
+  width: 38px;
+  padding: 0;
+  background: var(--group);
+  box-shadow: none;
+}
+
+.btn-copy:active:not(:disabled) {
+  background: var(--track);
+  box-shadow: none;
+}
+
+.btn-copy .btn-icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* ─── Grouped options ───────────────────────────────────────── */
@@ -806,9 +837,98 @@ details.option-group:not([open]) {
   color: var(--sub);
 }
 
+/* The main view's options: one collapsed row that names what is switched on,
+ * opening into plain rows divided by hairlines. It bleeds to the popover's
+ * edges; the 12px it gives back to .popup-main is in its own padding. */
+#export-options {
+  gap: 0;
+  margin: 14px -12px 0;
+  border-top: 0.5px solid var(--hair);
+}
+
+#export-settings {
+  gap: 0;
+}
+
+#export-settings > .option-group-summary {
+  height: 40px;
+  min-height: 0;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+#export-settings .option-group-label {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+.option-group-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#export-settings .option-rows {
+  padding: 0 16px 6px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#export-settings .option-rows > :is(.toggle-label, .batch-field),
+#export-settings .batch-format-controls > :is(.toggle-label, .batch-field) {
+  min-height: 40px;
+  padding: 0;
+}
+
+#export-settings .save-local-field {
+  min-height: 48px;
+  transition: opacity 150ms ease-out;
+}
+
+#export-settings .toggle-icon {
+  display: none;
+}
+
+#export-settings .segmented {
+  background: var(--group);
+}
+
+/* Media is saved next to a downloaded Markdown file only: with any other
+ * destination the row steps back and says so. */
+.row-hint-na,
+.popup-container[data-mode="single"][data-local-media="false"] .save-local-field .row-hint:not(.row-hint-na) {
+  display: none;
+}
+
+.popup-container[data-mode="single"][data-local-media="false"] .save-local-field .row-hint-na {
+  display: block;
+}
+
+.popup-container[data-mode="single"][data-local-media="false"] .save-local-field > * {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* In Batch the options sit above the batch controls, under the header. */
+.popup-container[data-mode="batch"] #export-options {
+  margin-top: 0;
+  border-bottom: 0.5px solid var(--hair);
+}
+
 /* Switch */
 .toggle-switch {
-  width: 32px;
+  width: 30px;
   height: 18px;
   border-radius: 9px;
   background: var(--off);
@@ -835,7 +955,7 @@ details.option-group:not([open]) {
 
 .toggle-input:checked + .toggle-switch::after,
 .toggle-obsidian .toggle-input:checked + .toggle-switch::after {
-  transform: translateX(14px);
+  transform: translateX(12px);
   background: #fff;
 }
 
@@ -1034,7 +1154,7 @@ details.option-group:not([open]) {
 /* ─── Batch ─────────────────────────────────────────────────── */
 .batch-section {
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .batch-bar {
@@ -1078,7 +1198,7 @@ details.option-group:not([open]) {
 
 /* ─── Status, tooltips, floating panels ─────────────────────── */
 .status {
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 7px 12px;
   border: none;
   border-radius: 8px;
@@ -1132,33 +1252,77 @@ details.option-group:not([open]) {
 }
 
 /* ─── Footer ────────────────────────────────────────────────── */
+/* Single: the way into Batch. Batch: a note. Settings: the version. */
 .popup-footer {
   justify-content: space-between;
-  margin-top: 14px;
-  padding: 10px 16px;
+  gap: 8px;
+  height: 40px;
+  margin-top: 0;
+  padding: 0 8px 0 16px;
   border-top: 0.5px solid var(--hair);
+}
+
+/* Where the options row is the last thing above it, that row's line is
+ * enough; elsewhere the footer needs air above its own. */
+.popup-container:is([data-mode="batch"], :has(#view-settings:not(.hidden))) .popup-footer {
+  margin-top: 14px;
+}
+
+.footer-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--link);
+  font: 400 12px/16px var(--font);
+}
+
+.footer-link svg {
+  width: 11px;
+  height: 11px;
+}
+
+.footer-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sub);
 }
 
 .footer-version {
   position: static;
+  margin: 0;
   font: 11px/14px var(--font-mono);
   color: var(--sub);
   opacity: 1;
 }
 
+.popup-container:not([data-mode="single"]) .footer-link,
+.popup-container:not([data-mode="batch"]) .footer-note,
+.popup-container:not(:has(#view-settings:not(.hidden))) .footer-version,
+.popup-container:has(#view-settings:not(.hidden)) :is(.footer-link, .footer-note) {
+  display: none;
+}
+
 .footer-github {
-  gap: 5px;
-  color: var(--link);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  border-radius: 6px;
+  color: var(--sub);
   opacity: 1;
 }
 
-.footer-github-icon {
-  width: 12px;
-  height: 12px;
+.footer-github:active {
+  background: var(--track);
 }
 
-.footer-feedback {
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--link);
+.footer-github-icon {
+  width: 14px;
+  height: 14px;
 }
