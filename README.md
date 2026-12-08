@@ -88,7 +88,3 @@ swift scripts/render-icons.swift   # re-render icons from design/*.svg
 ## Origin and license
 
 plume is derived from [XClipper](https://github.com/zendegani/XClipper) by Ali Zendegani: the extraction engine, the document model, and the export pipeline are XClipper's work. plume adds the Safari port, support for X's rewritten web client, and its own interface.
-
-It is distributed under the same terms, the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change, and share it for any noncommercial purpose. Commercial use needs a separate license from the copyright holder named in `LICENSE.md`.
-
-Copyright © 2026 Ali Zendegani (XClipper). Changes in plume copyright © 2026 Kaan Fırat.
