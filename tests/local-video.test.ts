@@ -53,6 +53,19 @@ describe('resolveLocalVideo()', () => {
     expect(fetchMp4Urls).not.toHaveBeenCalled();
   });
 
+  it('reports a video that already carries its MP4, without a round trip', async () => {
+    const fetchMp4Urls = vi.fn(async () => []);
+    const doc = articleWithVideo();
+    if (doc.body.type !== 'article') throw new Error('expected an article');
+    doc.body.children[1] = { type: 'video', sourceUrl: MP4, posterUrl: POSTER };
+
+    expect(await resolveLocalVideo(doc, '2076690611399176506', fetchMp4Urls)).toEqual({
+      status: 'resolved',
+      attachments: [{ renderedUrl: MP4, downloadUrl: MP4 }],
+    });
+    expect(fetchMp4Urls).not.toHaveBeenCalled();
+  });
+
   it('leaves the poster in place when the background resolves nothing', async () => {
     const doc = articleWithVideo();
 

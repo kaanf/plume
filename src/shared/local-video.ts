@@ -39,11 +39,16 @@ export async function resolveLocalVideo(
   fetchMp4Urls: Mp4Resolver
 ): Promise<LocalVideoResult> {
   // A node still standing on its poster is a video we haven't resolved yet.
-  // None here means nothing to fetch, so skip the round trip entirely.
+  // None here means nothing to fetch, so skip the round trip entirely. A
+  // document that came from X's own TweetDetail (the rewritten client) already
+  // carries its MP4s, and those are still ours to save.
   const unresolved = collectMedia(doc).filter(
     (m) => (m.kind === 'video' || m.kind === 'gif') && m.url === m.posterUrl
   );
-  if (unresolved.length === 0) return { status: 'none' };
+  if (unresolved.length === 0) {
+    const attachments = videoAttachments(doc);
+    return attachments.length ? { status: 'resolved', attachments } : { status: 'none' };
+  }
 
   const urls = await fetchMp4Urls(tweetId);
   const applied = urls.length ? applyVideoUrls(doc, new Map(urls)) : 0;
