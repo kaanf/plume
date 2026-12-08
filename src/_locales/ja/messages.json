@@ -1,0 +1,632 @@
+{
+  "extensionName": {
+    "message": "plume: Xの投稿を保存"
+  },
+  "extensionDescription": {
+    "message": "Xの投稿、スレッド、記事をMarkdown、PDF、HTML、JSON、CSVで保存します。ローカルで動作し、アカウントもトラッキングも不要です。"
+  },
+  "tagline": {
+    "message": "Xの投稿をMarkdown、PDF、Notionに保存"
+  },
+  "btn_copy": {
+    "message": "コピー"
+  },
+  "rendering_pdf": {
+    "message": "PDFを作成中…"
+  },
+  "btn_html_hint": {
+    "message": "スタイル付きの自己完結HTMLファイルとして保存します。"
+  },
+  "btn_json_hint": {
+    "message": "生の構造化ドキュメント（AST）をJSONとして保存します。"
+  },
+  "btn_txt_hint": {
+    "message": "マークアップを取り除いたプレーンテキストとして保存します。"
+  },
+  "btn_csv_hint": {
+    "message": "選択したfrontmatterフィールドを使ってメタデータ1行を保存します。"
+  },
+  "btn_batch": {
+    "message": "ブックマークをエクスポート"
+  },
+  "btn_batch_hint": {
+    "message": "このページに読み込まれたすべてのブックマークをMarkdownファイルとして1つのフォルダにエクスポートします。さらに読み込むにはブックマークページをスクロールしてください。"
+  },
+  "batch_mode": {
+    "message": "一括処理方式"
+  },
+  "batch_mode_hint": {
+    "message": "自動（全文）と自動（高速）はログイン済みのXセッション経由で取得します—APIキーもパスワードも不要で、データはブラウザの外へ出ません。大量実行ではXのソフトレート制限に達することがありますが、穏やかに停止して残りを保留します—約15分待ってから再実行すれば、中断地点から続行できます。"
+  },
+  "batch_mode_info_label": {
+    "message": "自動（全文）と自動（高速）について"
+  },
+  "mode_manual": {
+    "message": "スクロール"
+  },
+  "mode_auto": {
+    "message": "自動（全文）"
+  },
+  "mode_super": {
+    "message": "自動（高速）"
+  },
+  "mode_caption_manual": {
+    "message": "自分でスクロールして読み込む投稿を選びます。スレッドと記事も全文保存します。"
+  },
+  "mode_caption_auto": {
+    "message": "スクロール不要。投稿とスレッド、記事を全文取得します。"
+  },
+  "mode_caption_super": {
+    "message": "スクロール不要。スレッドの展開を省き、より多くの投稿を高速に保存します。記事と他の投稿者への返信は引き続き展開します。"
+  },
+  "btn_batch_fast_hint": {
+    "message": "Xセッション経由ですべてのブックマークを取得します。大幅に高速で、スレッドと記事を展開します。"
+  },
+  "btn_batch_fast_profile_hint": {
+    "message": "Xセッション経由でこのプロフィール自身の投稿を取得します。大幅に高速です。リポストはスキップされます。"
+  },
+  "btn_batch_fast_likes_hint": {
+    "message": "Xセッション経由でいいねした投稿を取得します。大幅に高速で、スレッドと記事を展開します。"
+  },
+  "btn_batch_fast_no_selection": {
+    "message": "選択はスクロールモードでのみ利用できます。ツイートを手動で選ぶにはスクロールに切り替えてください。"
+  },
+  "btn_batch_fast_no_timeline": {
+    "message": "タイムラインはスクロールモードでのみ利用できます。ホームフィードをエクスポートするにはスクロールに切り替えてください。"
+  },
+  "batch_tab_selection_fast": {
+    "message": "手動でツイートを選ぶにはスクロールに切り替える"
+  },
+  "batch_tab_timeline_fast": {
+    "message": "ホームフィードをエクスポートするにはスクロールに切り替える"
+  },
+  "fast_date_range": {
+    "message": "日付範囲"
+  },
+  "fast_date_from": {
+    "message": "開始日"
+  },
+  "fast_date_to": {
+    "message": "終了日"
+  },
+  "fast_date_clear": {
+    "message": "クリア"
+  },
+  "fast_paginate": {
+    "message": "取得モード"
+  },
+  "fast_paginate_recent": {
+    "message": "最新"
+  },
+  "fast_paginate_resume": {
+    "message": "再開"
+  },
+  "fast_caption_recent": {
+    "message": "フィード上部をスキャンし、前回の実行後に追加された新しい投稿を取得します。"
+  },
+  "fast_caption_resume": {
+    "message": "前回の「再開」が停止した位置から、過去分をさらにさかのぼって取得します。"
+  },
+  "fast_caption_daterange": {
+    "message": "下の期間内に投稿されたものだけを対象に、「再開」の位置を動かさず深くスキャンします。"
+  },
+  "fast_step_page_bookmarks": {
+    "message": "ブックマーク再読込"
+  },
+  "fast_step_page_likes": {
+    "message": "いいね再読込"
+  },
+  "fast_step_page_profile": {
+    "message": "プロフィール再読込"
+  },
+  "fast_step_page_profile_reposts": {
+    "message": "プロフィールとリポスト"
+  },
+  "fast_step_page_profile_and_reposts": {
+    "message": "このプロフィールを再読み込みし、リポストタブを開いてそれも再読み込みしてください。"
+  },
+  "fast_step_tweet": {
+    "message": "ツイートを開く"
+  },
+  "fast_step_fetch": {
+    "message": "取得中"
+  },
+  "fast_step_expand": {
+    "message": "展開中"
+  },
+  "batch_pause": {
+    "message": "一時停止"
+  },
+  "batch_resume": {
+    "message": "再開"
+  },
+  "batch_stop": {
+    "message": "停止"
+  },
+  "batch_paused": {
+    "message": "一時停止中"
+  },
+  "batch_done": {
+    "message": "完了"
+  },
+  "batch_stopped": {
+    "message": "停止済み"
+  },
+  "batch_exported": {
+    "message": "エクスポート済み"
+  },
+  "batch_failed": {
+    "message": "失敗"
+  },
+  "batch_new": {
+    "message": "新規"
+  },
+  "batch_already_exported": {
+    "message": "エクスポート済み"
+  },
+  "batch_reset": {
+    "message": "履歴をリセット"
+  },
+  "batch_reset_hint": {
+    "message": "過去の実行でエクスポート済みだった投稿を忘れ、次の一括処理で読み込まれたものをすべて再エクスポートします。"
+  },
+  "batch_reset_queue": {
+    "message": "キューをリセット"
+  },
+  "batch_reset_queue_hint": {
+    "message": "収集済みの投稿を空にし、スクロールした位置から収集をやり直します。先頭ではなく特定の投稿から始められます。"
+  },
+  "btn_batch_open_x": {
+    "message": "x.comを開いて、ブックマーク、プロフィール、選択項目を一括エクスポートします。"
+  },
+  "btn_batch_open_bookmarks": {
+    "message": "ブックマークページを開き、スクロールして投稿を読み込んでからエクスポートします。"
+  },
+  "btn_batch_open_profile": {
+    "message": "x.comのプロフィールページを開いて投稿をエクスポートします。リポストはスキップされます。"
+  },
+  "btn_batch_profile": {
+    "message": "投稿をエクスポート"
+  },
+  "btn_batch_profile_hint": {
+    "message": "このプロフィール自身の読み込み済み投稿をMarkdownファイルとして1つのフォルダにエクスポートします。リポストはスキップされます。さらに読み込むにはスクロールしてください。"
+  },
+  "btn_batch_likes": {
+    "message": "いいねをエクスポート"
+  },
+  "btn_batch_likes_hint": {
+    "message": "このページに読み込まれたいいね済み投稿をすべてMarkdownファイルとして1つのフォルダにエクスポートします。さらに読み込むには「いいね」ページをスクロールしてください。"
+  },
+  "btn_batch_open_likes": {
+    "message": "x.comの「いいね」ページを開いて、いいねした投稿をエクスポートします。"
+  },
+  "btn_batch_timeline": {
+    "message": "タイムラインをエクスポート"
+  },
+  "btn_batch_timeline_hint": {
+    "message": "ホームタイムラインに読み込まれた各投稿をMarkdownファイルとして1つのフォルダにエクスポートします。さらに読み込むにはスクロールしてください。"
+  },
+  "btn_batch_open_timeline": {
+    "message": "ホームタイムラインを開き、スクロールして投稿を読み込んでからエクスポートします。"
+  },
+  "btn_batch_go_bookmarks": {
+    "message": "ブックマークを開く"
+  },
+  "btn_batch_go_timeline": {
+    "message": "タイムラインを開く"
+  },
+  "btn_batch_go_likes": {
+    "message": "「いいね」を開く"
+  },
+  "group_batch": {
+    "message": "一括エクスポート"
+  },
+  "batch_tab_bookmarks": {
+    "message": "ブックマーク"
+  },
+  "batch_tab_profile": {
+    "message": "プロフィール"
+  },
+  "batch_tab_selection": {
+    "message": "選択"
+  },
+  "batch_tab_likes": {
+    "message": "いいね"
+  },
+  "batch_tab_timeline": {
+    "message": "タイムライン"
+  },
+  "btn_batch_select": {
+    "message": "ツイートを選択…"
+  },
+  "btn_batch_select_hint": {
+    "message": "現在のページでチェックボックスを使って個別のツイートを選び、選択項目をエクスポートします。"
+  },
+  "btn_batch_add": {
+    "message": "キューに追加"
+  },
+  "btn_batch_add_hint": {
+    "message": "新しく読み込まれた投稿を実行中の一括キューに追加します。"
+  },
+  "batch_format": {
+    "message": "形式"
+  },
+  "batch_output": {
+    "message": "ファイル"
+  },
+  "batch_output_hint": {
+    "message": "投稿ごとに1つ：投稿ごとに1ファイル。まとめて1つ：全投稿を1ファイルに。両方：投稿ごとのファイルとまとめたファイル。"
+  },
+  "batch_out_separate": {
+    "message": "投稿ごとに1つ"
+  },
+  "batch_out_both": {
+    "message": "両方"
+  },
+  "batch_out_combined": {
+    "message": "まとめて1つ"
+  },
+  "opt_zip": {
+    "message": "1つのZIPにまとめる"
+  },
+  "opt_zip_title": {
+    "message": "エクスポートを1つの.zipにまとめます。一括処理では数千回の代わりに1回のダウンロード、単体ではMarkdownファイルとメディアフォルダの代わりに1つのアーカイブになります。"
+  },
+  "opt_zip_title_batch": {
+    "message": "投稿ごとのファイルを1つの.zipファイルにまとめれば、ダウンロードは数千回ではなく1回で済みます。ローカルへのメディア保存がオンの場合や、「まとめて1つ」を選んだ場合は使えません。"
+  },
+  "opt_zip_title_single": {
+    "message": "エクスポートを1つの.zipにまとめます—Markdownファイルと同階層のメディアフォルダの代わりに、1つのアーカイブになります。"
+  },
+  "flood_hint": {
+    "message": "ダウンロードが数千件になることも。1つに："
+  },
+  "flood_fix_zip": {
+    "message": "ZIPをオン"
+  },
+  "flood_fix_combined": {
+    "message": "「まとめて1つ」にする"
+  },
+  "batch_bar_selected": {
+    "message": "選択済み"
+  },
+  "batch_bar_hint": {
+    "message": "ツイートをタップして選択"
+  },
+  "batch_bar_export": {
+    "message": "エクスポート"
+  },
+  "batch_started": {
+    "message": "一括処理を開始しました"
+  },
+  "batch_start_failed": {
+    "message": "一括処理を開始できませんでした。"
+  },
+  "batch_running": {
+    "message": "一括ジョブはすでに実行中です。"
+  },
+  "btn_obsidian_hint": {
+    "message": "Vault・サブフォルダ・frontmatter のフィールドは「設定」で構成できます。\nノートはクリップボード経由で送られます。画像をローカルに保存するには「.mdをダウンロード」ボタンをお使いください。"
+  },
+  "obsidian_opened": {
+    "message": "ノートをクリップボードにコピーしました。Obsidianを開いています…"
+  },
+  "obsidian_copy_failed": {
+    "message": "ノートをクリップボードにコピーできなかったため、Obsidianを開きませんでした。もう一度お試しください。"
+  },
+  "extracting": {
+    "message": "抽出中…"
+  },
+  "group_export": {
+    "message": "エクスポートオプション"
+  },
+  "group_single": {
+    "message": "単体エクスポート"
+  },
+  "group_downloads": {
+    "message": "ダウンロード"
+  },
+  "opt_download_folder": {
+    "message": "サブフォルダ"
+  },
+  "opt_download_folder_title": {
+    "message": "Markdownファイルと画像をダウンロードフォルダ内のこのサブフォルダに保存します。空欄にすると、ダウンロードフォルダ直下に保存されます。"
+  },
+  "opt_download_folder_placeholder": {
+    "message": "例: plume"
+  },
+  "opt_filename_template": {
+    "message": "ファイル名テンプレート"
+  },
+  "opt_filename_template_placeholder": {
+    "message": "{handle}-{id}.md"
+  },
+  "opt_filename_preview": {
+    "message": "プレビュー:"
+  },
+  "opt_filename_template_info": {
+    "message": "ファイル名テンプレートのプレースホルダーを表示"
+  },
+  "opt_filename_template_hint_title": {
+    "message": "プレースホルダー"
+  },
+  "opt_filename_hint_date": {
+    "message": "公開日 (YYYY-MM-DD)"
+  },
+  "opt_filename_hint_datetime": {
+    "message": "公開日 + 時刻"
+  },
+  "opt_filename_hint_handle": {
+    "message": "@なしの著者ハンドル"
+  },
+  "opt_filename_hint_author": {
+    "message": "著者の表示名"
+  },
+  "opt_filename_hint_id": {
+    "message": "ツイートID"
+  },
+  "opt_filename_hint_slug": {
+    "message": "短いテキストプレビュー"
+  },
+  "opt_filename_hint_type": {
+    "message": "tweet / thread / article"
+  },
+  "group_inline": {
+    "message": "インラインボタン & 右クリックメニュー"
+  },
+  "group_frontmatter": {
+    "message": "frontmatter のフィールド"
+  },
+  "opt_frontmatter_help": {
+    "message": "YAML frontmatter に含めるエントリを選択します。選択はモードごとに保存されます。"
+  },
+  "opt_frontmatter_mode_default": {
+    "message": "デフォルトモード"
+  },
+  "opt_frontmatter_mode_obsidian": {
+    "message": "Obsidian 向けモード"
+  },
+  "opt_frontmatter_select_all": {
+    "message": "すべて有効化"
+  },
+  "nav_settings": {
+    "message": "設定"
+  },
+  "nav_back": {
+    "message": "戻る"
+  },
+  "settings_help": {
+    "message": "ラベルにマウスを合わせると詳細が表示されます"
+  },
+  "group_obsidian": {
+    "message": "Obsidian"
+  },
+  "opt_obsidian_friendly": {
+    "message": "Obsidian向けフロントマター"
+  },
+  "opt_obsidian_friendly_title": {
+    "message": "Obsidian向けに最適化されたフロントマターを生成します：wikilink著者、タグ、公開日/作成日"
+  },
+  "opt_obsidian_vault": {
+    "message": "Vault名"
+  },
+  "opt_obsidian_vault_title": {
+    "message": "「Obsidianに追加」ボタンで使用されます。空欄にすると、Obsidianが最後に使用したVaultを選択します。"
+  },
+  "opt_obsidian_vault_placeholder": {
+    "message": "（任意）"
+  },
+  "opt_obsidian_folder": {
+    "message": "サブフォルダ"
+  },
+  "opt_obsidian_folder_title": {
+    "message": "Vault内のこのサブフォルダにノートを作成します（例: Tweets または Inbox/Tweets）。空欄にするとVaultのルートに作成されます。"
+  },
+  "opt_obsidian_folder_placeholder": {
+    "message": "例: Tweets"
+  },
+  "opt_obsidian_tags": {
+    "message": "タグ"
+  },
+  "opt_obsidian_tags_title": {
+    "message": "Obsidian-friendly フロントマターに出力されるタグ（カンマ区切り）。{ を入力するとプレースホルダーを挿入できます。空欄でデフォルト (clippings, x, {type}) になります。"
+  },
+  "opt_obsidian_tags_placeholder": {
+    "message": "clippings, x, {type}"
+  },
+  "opt_obsidian_tags_reset": {
+    "message": "リセット"
+  },
+  "opt_obsidian_tags_info": {
+    "message": "タグのプレースホルダーを表示"
+  },
+  "opt_save_local_title": {
+    "message": "オフ：メディアは X へのリンクのままにします。画像：Markdown ファイルと同じ階層のフォルダに画像をダウンロードします。メディア：動画も .mp4 形式で保存します（ファイルサイズは大幅に大きくなります）。"
+  },
+  "opt_save_local": {
+    "message": "メディアをローカルに保存"
+  },
+  "opt_save_local_off": {
+    "message": "オフ"
+  },
+  "opt_save_local_images": {
+    "message": "画像"
+  },
+  "opt_save_local_media": {
+    "message": "すべて"
+  },
+  "opt_metadata_title": {
+    "message": "いいね、リポスト、閲覧数をYAMLフロントマターとして追加"
+  },
+  "opt_metadata": {
+    "message": "メタデータを含める"
+  },
+  "opt_inline_stats_title": {
+    "message": "いいね、リポスト、返信、ブックマーク、表示回数を Markdown 本文に1行で表示します"
+  },
+  "opt_inline_stats": {
+    "message": "エンゲージメント数を本文に表示"
+  },
+  "opt_include_reposts": {
+    "message": "リポストを含める（プロフィール）"
+  },
+  "opt_include_reposts_title": {
+    "message": "プロフィールを一括エクスポートするとき、リポストタブも含めます。オフ = プロフィール所有者自身の投稿のみ。Auto Full または Auto Fast では、書き出す前にそのタブを一度開いてください。"
+  },
+  "opt_close_tab_title": {
+    "message": "ツイートのインラインボタンまたは右クリックメニューからエクスポートした後、タブを自動的に閉じます。"
+  },
+  "opt_close_tab": {
+    "message": "エクスポート後に新しいタブを閉じる"
+  },
+  "ctx_save_tweet": {
+    "message": "ツイートをMarkdownでダウンロード"
+  },
+  "ctx_copy_tweet": {
+    "message": "ツイートをMarkdownとしてコピー"
+  },
+  "ctx_copy_just_this_tweet": {
+    "message": "このツイートだけをコピー（スレッドなし）"
+  },
+  "ctx_obsidian_tweet": {
+    "message": "ツイートをObsidianに追加"
+  },
+  "ctx_export_pdf": {
+    "message": "ツイートをPDFでエクスポート"
+  },
+  "ctx_copy_txt": {
+    "message": "ツイートをtxtでコピー"
+  },
+  "ctx_download_txt": {
+    "message": "ツイートをtxtでダウンロード"
+  },
+  "ctx_download_html": {
+    "message": "ツイートをhtmlでダウンロード"
+  },
+  "ctx_download_json": {
+    "message": "ツイートをjsonでダウンロード"
+  },
+  "ctx_download_csv": {
+    "message": "ツイートをcsvでダウンロード"
+  },
+  "opt_show_inline_title": {
+    "message": "各ツイートのアクションバーの共有ボタンの横にダウンロードボタンを追加します"
+  },
+  "opt_show_inline": {
+    "message": "ツイートにインラインボタンを表示"
+  },
+  "opt_inline_copies_title": {
+    "message": "有効にすると、インラインのダウンロードアイコンはファイルをダウンロードする代わりにMarkdownをクリップボードへコピーします。"
+  },
+  "opt_inline_copies": {
+    "message": "インラインボタンでコピーする"
+  },
+  "footer_hint": {
+    "message": "保存するにはXで投稿か記事を開いてください"
+  },
+  "footer_feedback": {
+    "message": "フィードバックを送る"
+  },
+  "error_reload": {
+    "message": "ページを再読み込みして、やり直してください。"
+  },
+  "error_specific_page": {
+    "message": "特定のツイートまたは記事のページ（URL に /status/ を含む）を開いてください。"
+  },
+  "error_failed": {
+    "message": "コンテンツの抽出に失敗しました。"
+  },
+  "error_unexpected": {
+    "message": "予期しないエラーが発生しました。"
+  },
+  "error_no_tab": {
+    "message": "アクティブなタブがありません。"
+  },
+  "download_failed": {
+    "message": "ダウンロードに失敗しました。"
+  },
+  "pdf_failed": {
+    "message": "PDFのエクスポートに失敗しました。"
+  },
+  "article_downloaded": {
+    "message": "記事をダウンロードしました！"
+  },
+  "thread_downloaded": {
+    "message": "スレッドをダウンロードしました！"
+  },
+  "tweet_downloaded": {
+    "message": "ツイートをダウンロードしました！"
+  },
+  "downloaded": {
+    "message": "ダウンロード完了！"
+  },
+  "pdf_downloaded": {
+    "message": "PDFをダウンロードしました！"
+  },
+  "article_copied": {
+    "message": "記事をコピーしました！"
+  },
+  "thread_copied": {
+    "message": "スレッドをコピーしました！"
+  },
+  "tweet_copied": {
+    "message": "ツイートをコピーしました！"
+  },
+  "copied": {
+    "message": "コピー完了！"
+  },
+  "copy_failed": {
+    "message": "クリップボードにコピーできませんでした。もう一度お試しください。"
+  },
+  "video_unresolved": {
+    "message": "動画はリンクのままです—投稿を一度再読み込みしてから、もう一度エクスポートしてください。"
+  },
+  "opt_save_local_hint": {
+    "message": ".mdファイルと同じ場所"
+  },
+  "fmt_markdown": {
+    "message": "Markdown"
+  },
+  "fmt_more": {
+    "message": "その他"
+  },
+  "primary_markdown": {
+    "message": "Markdownをダウンロード"
+  },
+  "primary_pdf": {
+    "message": "PDFを書き出す"
+  },
+  "primary_format": {
+    "message": "$1をダウンロード"
+  },
+  "preview_detected": {
+    "message": "検出済み"
+  },
+  "preview_post": {
+    "message": "投稿"
+  },
+  "preview_thread": {
+    "message": "スレッド · $1件"
+  },
+  "preview_article": {
+    "message": "記事"
+  },
+  "preview_image_one": {
+    "message": "画像1枚"
+  },
+  "preview_images": {
+    "message": "画像$1枚"
+  },
+  "preview_video_one": {
+    "message": "動画1本"
+  },
+  "preview_videos": {
+    "message": "動画$1本"
+  },
+  "btn_notion_hint": {
+    "message": "メタデータブロックなしのMarkdownとして投稿をコピーします。Notionのページに貼り付けてください。"
+  },
+  "notion_copied": {
+    "message": "コピーしました。Notionのページに貼り付けてください。"
+  }
+}

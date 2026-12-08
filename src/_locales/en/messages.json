@@ -1,0 +1,641 @@
+{
+  "extensionName": {
+    "message": "plume: Save posts from X"
+  },
+  "extensionDescription": {
+    "message": "Save posts, threads and articles from X as Markdown, PDF, HTML, JSON or CSV. Works locally, with no account and no tracking."
+  },
+  "tagline": {
+    "message": "Save posts from X to Markdown, PDF or Notion"
+  },
+  "btn_copy": {
+    "message": "Copy"
+  },
+  "rendering_pdf": {
+    "message": "Rendering PDF…"
+  },
+  "btn_html_hint": {
+    "message": "Save as a styled, self-contained HTML file."
+  },
+  "btn_json_hint": {
+    "message": "Save the raw structured document (AST) as JSON."
+  },
+  "btn_txt_hint": {
+    "message": "Save as plain text with markup stripped."
+  },
+  "btn_csv_hint": {
+    "message": "Save one metadata row using your selected frontmatter fields."
+  },
+  "btn_batch": {
+    "message": "Export bookmarks"
+  },
+  "btn_batch_hint": {
+    "message": "Export every bookmark loaded on this page as Markdown files into one folder. Scroll the bookmarks page to load more."
+  },
+  "batch_mode": {
+    "message": "Batch engine"
+  },
+  "batch_mode_hint": {
+    "message": "Auto Full and Auto Fast fetch through your logged-in X session — no API key, no password, nothing leaves your browser. Large runs can hit X's soft rate limit; it stops politely and leaves the rest pending — wait ~15 minutes, then re-run to continue where it left off."
+  },
+  "batch_mode_info_label": {
+    "message": "About Auto Full & Auto Fast"
+  },
+  "mode_manual": {
+    "message": "Scroll"
+  },
+  "mode_auto": {
+    "message": "Auto Full"
+  },
+  "mode_super": {
+    "message": "Auto Fast"
+  },
+  "mode_caption_manual": {
+    "message": "You scroll and choose what loads. Saves full threads and articles."
+  },
+  "mode_caption_auto": {
+    "message": "No scrolling. Fetches posts with full threads and articles."
+  },
+  "mode_caption_super": {
+    "message": "No scrolling. Skips thread expansion for larger, faster exports. Articles and replies to others still expand."
+  },
+  "btn_batch_fast_hint": {
+    "message": "Fetch all your bookmarks through your X session — much faster. Expands threads & articles."
+  },
+  "btn_batch_fast_profile_hint": {
+    "message": "Fetch this profile's own posts through your X session — much faster. Reposts are skipped."
+  },
+  "btn_batch_fast_profile_reposts_hint": {
+    "message": "Fetch this profile's posts and Reposts tab through your X session. Open the Reposts tab once so that request is captured."
+  },
+  "btn_batch_fast_likes_hint": {
+    "message": "Fetch your liked posts through your X session — much faster. Expands threads & articles."
+  },
+  "btn_batch_fast_no_selection": {
+    "message": "Selection is only available in Scroll — switch to Scroll to pick tweets by hand."
+  },
+  "btn_batch_fast_no_timeline": {
+    "message": "Timeline is only available in Scroll — switch to Scroll to export your home feed."
+  },
+  "batch_tab_selection_fast": {
+    "message": "Switch to Scroll to pick tweets by hand"
+  },
+  "batch_tab_timeline_fast": {
+    "message": "Switch to Scroll to export your home feed"
+  },
+  "fast_date_range": {
+    "message": "Date range"
+  },
+  "fast_date_from": {
+    "message": "From date"
+  },
+  "fast_date_to": {
+    "message": "To date"
+  },
+  "fast_date_clear": {
+    "message": "Clear"
+  },
+  "fast_paginate": {
+    "message": "Fetch mode"
+  },
+  "fast_paginate_recent": {
+    "message": "Recent"
+  },
+  "fast_paginate_resume": {
+    "message": "Resume"
+  },
+  "fast_caption_recent": {
+    "message": "Scans the top of the feed — newly-added posts since your last run."
+  },
+  "fast_caption_resume": {
+    "message": "Continues a deep backfill from where the last Resume run stopped."
+  },
+  "fast_caption_daterange": {
+    "message": "Only posts tweeted in the window below; scans deep without moving Resume's position."
+  },
+  "fast_step_page_bookmarks": {
+    "message": "Reload bookmarks"
+  },
+  "fast_step_page_likes": {
+    "message": "Reload likes"
+  },
+  "fast_step_page_profile": {
+    "message": "Reload profile"
+  },
+  "fast_step_page_profile_reposts": {
+    "message": "Profile & reposts"
+  },
+  "fast_step_page_profile_and_reposts": {
+    "message": "Reload this profile, then open its Reposts tab and reload that page too"
+  },
+  "fast_step_page_reposts": {
+    "message": "Open the profile's Reposts tab and reload it so its feed request is captured"
+  },
+  "fast_step_tweet": {
+    "message": "Open a tweet"
+  },
+  "fast_step_fetch": {
+    "message": "Fetching"
+  },
+  "fast_step_expand": {
+    "message": "Expanding"
+  },
+  "batch_pause": {
+    "message": "Pause"
+  },
+  "batch_resume": {
+    "message": "Resume"
+  },
+  "batch_stop": {
+    "message": "Stop"
+  },
+  "batch_paused": {
+    "message": "Paused"
+  },
+  "batch_done": {
+    "message": "Done"
+  },
+  "batch_stopped": {
+    "message": "Stopped"
+  },
+  "batch_exported": {
+    "message": "exported"
+  },
+  "batch_failed": {
+    "message": "failed"
+  },
+  "batch_new": {
+    "message": "new"
+  },
+  "batch_already_exported": {
+    "message": "already exported"
+  },
+  "batch_reset": {
+    "message": "Reset history"
+  },
+  "batch_reset_hint": {
+    "message": "Forget which posts were already exported in past runs, so the next batch exports everything loaded again."
+  },
+  "batch_reset_queue": {
+    "message": "Reset queue"
+  },
+  "batch_reset_queue_hint": {
+    "message": "Empty the gathered posts and restart collecting from where you've scrolled to — so you can begin at a specific post instead of the top."
+  },
+  "btn_batch_open_x": {
+    "message": "Open x.com to batch-export bookmarks, a profile, or a selection."
+  },
+  "btn_batch_open_bookmarks": {
+    "message": "Open your Bookmarks page, then scroll to load posts and export."
+  },
+  "btn_batch_open_profile": {
+    "message": "Open a profile page on x.com to export its posts. Reposts are skipped."
+  },
+  "btn_batch_profile": {
+    "message": "Export posts"
+  },
+  "btn_batch_profile_hint": {
+    "message": "Export this profile's own posts loaded on the page as Markdown files into one folder. Reposts are skipped; scroll to load more."
+  },
+  "btn_batch_profile_reposts_hint": {
+    "message": "Export this profile's posts, including the Reposts tab when it is loaded. Scroll to load more."
+  },
+  "btn_batch_likes": {
+    "message": "Export likes"
+  },
+  "btn_batch_likes_hint": {
+    "message": "Export every liked post loaded on this page as Markdown files into one folder. Scroll your Likes page to load more."
+  },
+  "btn_batch_open_likes": {
+    "message": "Open your Likes page on x.com to export the posts you have liked."
+  },
+  "btn_batch_timeline": {
+    "message": "Export timeline"
+  },
+  "btn_batch_timeline_hint": {
+    "message": "Export every post loaded in your home timeline as Markdown files into one folder. Scroll to load more."
+  },
+  "btn_batch_open_timeline": {
+    "message": "Open your home timeline, then scroll to load posts and export."
+  },
+  "btn_batch_go_bookmarks": {
+    "message": "Open Bookmarks"
+  },
+  "btn_batch_go_timeline": {
+    "message": "Open Timeline"
+  },
+  "btn_batch_go_likes": {
+    "message": "Open Likes"
+  },
+  "group_batch": {
+    "message": "Batch export"
+  },
+  "batch_tab_bookmarks": {
+    "message": "Bookmarks"
+  },
+  "batch_tab_profile": {
+    "message": "Profile"
+  },
+  "batch_tab_selection": {
+    "message": "Selection"
+  },
+  "batch_tab_likes": {
+    "message": "Likes"
+  },
+  "batch_tab_timeline": {
+    "message": "Timeline"
+  },
+  "btn_batch_select": {
+    "message": "Select tweets…"
+  },
+  "btn_batch_select_hint": {
+    "message": "Pick individual tweets on the current page with checkboxes, then export the selection."
+  },
+  "btn_batch_add": {
+    "message": "Add to queue"
+  },
+  "btn_batch_add_hint": {
+    "message": "Add the newly-loaded posts to the running batch queue."
+  },
+  "batch_format": {
+    "message": "Format"
+  },
+  "batch_output": {
+    "message": "Files"
+  },
+  "batch_output_hint": {
+    "message": "One per post: a file for each post. One for all: every post in a single file. Both: a file for each post plus the single file."
+  },
+  "batch_out_separate": {
+    "message": "One per post"
+  },
+  "batch_out_both": {
+    "message": "Both"
+  },
+  "batch_out_combined": {
+    "message": "One for all"
+  },
+  "opt_zip": {
+    "message": "Zip into one download"
+  },
+  "opt_zip_title": {
+    "message": "Pack the export into a single .zip. In Batch, one download instead of thousands; in Single, one archive instead of a Markdown file plus a media folder."
+  },
+  "opt_zip_title_batch": {
+    "message": "Pack all per-post files into a single .zip — one download instead of thousands. Not available while local media saving is on, or with One for all."
+  },
+  "opt_zip_title_single": {
+    "message": "Pack the export into a single .zip — one archive instead of a Markdown file plus a sibling media folder."
+  },
+  "flood_hint": {
+    "message": "May start thousands of downloads. Save as one:"
+  },
+  "flood_fix_zip": {
+    "message": "Turn on Zip"
+  },
+  "flood_fix_combined": {
+    "message": "Use One for all"
+  },
+  "batch_bar_selected": {
+    "message": "selected"
+  },
+  "batch_bar_hint": {
+    "message": "Tap tweets to select"
+  },
+  "batch_bar_export": {
+    "message": "Export"
+  },
+  "batch_started": {
+    "message": "Batch started"
+  },
+  "batch_start_failed": {
+    "message": "Could not start the batch."
+  },
+  "batch_running": {
+    "message": "A batch job is already running."
+  },
+  "btn_obsidian_hint": {
+    "message": "Configure vault, subfolder, and frontmatter fields in Settings.\nThe note is sent through your clipboard. Use the 'Download .md' button to save images locally."
+  },
+  "obsidian_opened": {
+    "message": "Note copied to clipboard. Opening Obsidian…"
+  },
+  "obsidian_copy_failed": {
+    "message": "Couldn’t copy the note to the clipboard, so Obsidian wasn’t opened. Try again."
+  },
+  "extracting": {
+    "message": "Extracting…"
+  },
+  "group_export": {
+    "message": "Export options"
+  },
+  "group_single": {
+    "message": "Single export"
+  },
+  "group_downloads": {
+    "message": "Downloads"
+  },
+  "opt_download_folder": {
+    "message": "Subfolder"
+  },
+  "opt_download_folder_title": {
+    "message": "Save Markdown and images under this subfolder inside your Downloads folder. Leave blank to save directly in Downloads."
+  },
+  "opt_download_folder_placeholder": {
+    "message": "e.g. plume"
+  },
+  "opt_filename_template": {
+    "message": "Filename template"
+  },
+  "opt_filename_template_placeholder": {
+    "message": "{handle}-{id}.md"
+  },
+  "opt_filename_preview": {
+    "message": "Preview:"
+  },
+  "opt_filename_template_info": {
+    "message": "Show filename template placeholders"
+  },
+  "opt_filename_template_hint_title": {
+    "message": "Placeholders"
+  },
+  "opt_filename_hint_date": {
+    "message": "publish date (YYYY-MM-DD)"
+  },
+  "opt_filename_hint_datetime": {
+    "message": "publish date + time"
+  },
+  "opt_filename_hint_handle": {
+    "message": "author handle without @"
+  },
+  "opt_filename_hint_author": {
+    "message": "author display name"
+  },
+  "opt_filename_hint_id": {
+    "message": "tweet ID"
+  },
+  "opt_filename_hint_slug": {
+    "message": "short text preview"
+  },
+  "opt_filename_hint_type": {
+    "message": "tweet / thread / article"
+  },
+  "group_inline": {
+    "message": "Inline button & context menu"
+  },
+  "group_frontmatter": {
+    "message": "Frontmatter fields"
+  },
+  "opt_frontmatter_help": {
+    "message": "Pick which entries appear in the YAML frontmatter. Selections are saved per mode."
+  },
+  "opt_frontmatter_mode_default": {
+    "message": "Default mode"
+  },
+  "opt_frontmatter_mode_obsidian": {
+    "message": "Obsidian-friendly mode"
+  },
+  "opt_frontmatter_select_all": {
+    "message": "Activate all"
+  },
+  "nav_settings": {
+    "message": "Settings"
+  },
+  "nav_back": {
+    "message": "Back"
+  },
+  "settings_help": {
+    "message": "Hover over labels for more info"
+  },
+  "group_obsidian": {
+    "message": "Obsidian"
+  },
+  "opt_obsidian_friendly": {
+    "message": "Obsidian-friendly frontmatter"
+  },
+  "opt_obsidian_friendly_title": {
+    "message": "Emit frontmatter optimized for Obsidian: wikilink author, tags, published/created dates"
+  },
+  "opt_obsidian_vault": {
+    "message": "Vault name"
+  },
+  "opt_obsidian_vault_title": {
+    "message": "Used by the 'Add to Obsidian' button. Leave blank to let Obsidian pick the last-used vault."
+  },
+  "opt_obsidian_vault_placeholder": {
+    "message": "(optional)"
+  },
+  "opt_obsidian_folder": {
+    "message": "Subfolder"
+  },
+  "opt_obsidian_folder_title": {
+    "message": "Create the note inside this subfolder of the vault (e.g. Tweets or Inbox/Tweets). Leave blank to create at the vault root."
+  },
+  "opt_obsidian_folder_placeholder": {
+    "message": "e.g. Tweets"
+  },
+  "opt_obsidian_tags": {
+    "message": "Tags"
+  },
+  "opt_obsidian_tags_title": {
+    "message": "Comma-separated tags emitted in the Obsidian-friendly frontmatter. Type { to insert a placeholder. Leave empty for the default (clippings, x, {type})."
+  },
+  "opt_obsidian_tags_placeholder": {
+    "message": "clippings, x, {type}"
+  },
+  "opt_obsidian_tags_reset": {
+    "message": "Reset"
+  },
+  "opt_obsidian_tags_info": {
+    "message": "Show tag placeholders"
+  },
+  "opt_save_local_title": {
+    "message": "Off: keep media as links to X. Images: download images to a folder next to the Markdown file. Media: save videos as .mp4 too — these are far larger."
+  },
+  "opt_save_local": {
+    "message": "Save media locally"
+  },
+  "opt_save_local_off": {
+    "message": "Off"
+  },
+  "opt_save_local_images": {
+    "message": "Images"
+  },
+  "opt_save_local_media": {
+    "message": "All"
+  },
+  "opt_metadata_title": {
+    "message": "Add likes, reposts, views as YAML frontmatter"
+  },
+  "opt_metadata": {
+    "message": "Include metadata"
+  },
+  "opt_inline_stats_title": {
+    "message": "Render likes, reposts, replies, bookmarks, and views as a row in the Markdown body"
+  },
+  "opt_inline_stats": {
+    "message": "Engagement stats inline"
+  },
+  "opt_include_reposts": {
+    "message": "Include reposts (profiles)"
+  },
+  "opt_include_reposts_title": {
+    "message": "When batch-exporting a profile, also include the Reposts tab. Off = the profile owner's own posts only. For Auto Full or Auto Fast, open that tab once before you export."
+  },
+  "opt_close_tab_title": {
+    "message": "Close the tab automatically after exporting from a tweet's inline button or right-click menu"
+  },
+  "opt_close_tab": {
+    "message": "Close the new tab after export"
+  },
+  "ctx_save_tweet": {
+    "message": "Download tweet as Markdown"
+  },
+  "ctx_copy_tweet": {
+    "message": "Copy tweet as Markdown"
+  },
+  "ctx_copy_just_this_tweet": {
+    "message": "Copy just this tweet (no thread)"
+  },
+  "ctx_obsidian_tweet": {
+    "message": "Add tweet to Obsidian"
+  },
+  "ctx_export_pdf": {
+    "message": "Export tweet as PDF"
+  },
+  "ctx_copy_txt": {
+    "message": "Copy tweet as txt"
+  },
+  "ctx_download_txt": {
+    "message": "Download tweet as txt"
+  },
+  "ctx_download_html": {
+    "message": "Download tweet as html"
+  },
+  "ctx_download_json": {
+    "message": "Download tweet as json"
+  },
+  "ctx_download_csv": {
+    "message": "Download tweet as csv"
+  },
+  "opt_show_inline_title": {
+    "message": "Add a download button next to share on each tweet's action bar"
+  },
+  "opt_show_inline": {
+    "message": "Show inline button on tweets"
+  },
+  "opt_inline_copies_title": {
+    "message": "When enabled, the inline icon on each tweet copies markdown to the clipboard instead of downloading a file"
+  },
+  "opt_inline_copies": {
+    "message": "Inline button copies instead"
+  },
+  "footer_hint": {
+    "message": "Open a post or article on X to save it"
+  },
+  "footer_feedback": {
+    "message": "Send feedback"
+  },
+  "error_reload": {
+    "message": "Reload the page and try again."
+  },
+  "error_specific_page": {
+    "message": "Open a specific tweet or article page (with /status/ in the URL)."
+  },
+  "error_failed": {
+    "message": "Failed to extract content."
+  },
+  "error_unexpected": {
+    "message": "An unexpected error occurred."
+  },
+  "error_no_tab": {
+    "message": "No active tab."
+  },
+  "download_failed": {
+    "message": "Download failed."
+  },
+  "pdf_failed": {
+    "message": "PDF export failed."
+  },
+  "article_downloaded": {
+    "message": "Article downloaded!"
+  },
+  "thread_downloaded": {
+    "message": "Thread downloaded!"
+  },
+  "tweet_downloaded": {
+    "message": "Tweet downloaded!"
+  },
+  "downloaded": {
+    "message": "Downloaded!"
+  },
+  "pdf_downloaded": {
+    "message": "PDF downloaded!"
+  },
+  "article_copied": {
+    "message": "Article copied!"
+  },
+  "thread_copied": {
+    "message": "Thread copied!"
+  },
+  "tweet_copied": {
+    "message": "Tweet copied!"
+  },
+  "copied": {
+    "message": "Copied!"
+  },
+  "copy_failed": {
+    "message": "Couldn’t copy to the clipboard. Try again."
+  },
+  "video_unresolved": {
+    "message": "Video kept as a link — reload the post once, then export again."
+  },
+  "opt_save_local_hint": {
+    "message": "Next to the .md file"
+  },
+  "fmt_markdown": {
+    "message": "Markdown"
+  },
+  "fmt_more": {
+    "message": "More"
+  },
+  "primary_markdown": {
+    "message": "Download Markdown"
+  },
+  "primary_pdf": {
+    "message": "Export PDF"
+  },
+  "primary_format": {
+    "message": "Download $1"
+  },
+  "preview_detected": {
+    "message": "Detected"
+  },
+  "preview_post": {
+    "message": "Post"
+  },
+  "preview_thread": {
+    "message": "Thread · $1 posts"
+  },
+  "preview_article": {
+    "message": "Article"
+  },
+  "preview_image_one": {
+    "message": "1 image"
+  },
+  "preview_images": {
+    "message": "$1 images"
+  },
+  "preview_video_one": {
+    "message": "1 video"
+  },
+  "preview_videos": {
+    "message": "$1 videos"
+  },
+  "btn_notion_hint": {
+    "message": "Copies the post as Markdown without the metadata block. Paste it into a Notion page."
+  },
+  "notion_copied": {
+    "message": "Copied. Paste it into a Notion page."
+  }
+}

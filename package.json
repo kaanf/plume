@@ -1,0 +1,30 @@
+{
+  "name": "plume",
+  "version": "0.1.0",
+  "description": "plume: a Safari extension for macOS that saves posts, threads, and articles from X as Markdown, PDF, HTML, JSON, or CSV. Works locally, with no accounts and no tracking.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "package": "node scripts/package.mjs",
+    "clean": "rm -rf dist safari/build plume.zip",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dead-locales": "node scripts/find-dead-locale-keys.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.9",
+    "@types/jsdom": "^30.0.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false
+  }
+}

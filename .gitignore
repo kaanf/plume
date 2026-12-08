@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+safari/build/
+xcuserdata/
+
+# Packaged extension
+*.zip
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*
+
+# Test HTML fixtures (large, regenerated locally; not worth versioning)
+tests/fixtures/*.html
+# This article's AST snapshot is an order of magnitude larger than the rest;
+# its .md snapshot already covers the same extraction. Regenerated locally.
+tests/fixtures/DeRonin_-2076690611399176506.ast.json
+
+# Private real-data test captures (may contain account/bookmark data)
+tests/_local/
+
+# Logs and temp files
+*.log
+*.bak
+*.tmp
+*.swp
+*~
+
+# Puppeteer screenshot artifacts
+.tmp-puppeteer-profiles/
+.puppeteer-cache/
+screenshots/
+
+# High-DPI mockup renders are kept local only; the 1× PNGs are the committed assets.
+*@2x.png
+# The app icon's @2x files are referenced by the asset catalog and are needed to build.
+!safari/plume/plume/Assets.xcassets/AppIcon.appiconset/*@2x.png
+
+
+# Root dotfiles and dot-folders are local tool state (.claude, .codegraph,
+# .impeccable, .mcp.json, .vitest, ...); only the repo's own config is shared.
+/.*
+!/.gitignore
+!/.github/

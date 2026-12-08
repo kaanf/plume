@@ -1,0 +1,1164 @@
+/* ─── plume ────────────────────────────────────────────────────
+ * The look of the popover. popup.css holds the structure and the states the
+ * scripts toggle; this file, appended to it at build time, is the visual
+ * layer: a macOS popover in the system font, with grouped rows, recessed
+ * segmented controls, and one blue for actions.
+ * ────────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: light dark;
+
+  --pop: #f5f5f7;
+  --group: #ffffff;
+  --track: #e3e3e8;
+  --seg-on: #ffffff;
+  --seg-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.14);
+  --text: #1d1d1f;
+  --sub: #6e6e73;
+  --hair: rgba(0, 0, 0, 0.08);
+  --link: #0066d6;
+  --ok: #248a3d;
+  --btn: #ffffff;
+  --btn-active: #ececf0;
+  --btn-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --off: #d1d1d6;
+  --ring: #86868b;
+  --menu: rgba(246, 246, 248, 0.96);
+  --menu-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 10px 30px rgba(0, 0, 0, 0.2);
+
+  /* The names popup.css reads. */
+  --accent: #007aff;
+  --accent-hover: #0068d9;
+  --accent-tint: rgba(0, 122, 255, 0.12);
+  --accent-glow: rgba(0, 122, 255, 0.4);
+  --bg-primary: var(--pop);
+  --bg-elevated: var(--group);
+  --bg-hover: rgba(0, 0, 0, 0.05);
+  --text-primary: var(--text);
+  --text-secondary: var(--sub);
+  --border-subtle: var(--hair);
+  --success: var(--ok);
+  --success-bg: rgba(36, 138, 61, 0.12);
+  --error: #c4001a;
+  --error-bg: rgba(255, 59, 48, 0.12);
+  --warning: #8a4b00;
+  --warning-bg: rgba(255, 159, 10, 0.16);
+  --toggle-off-bg: var(--off);
+  --toggle-off-knob: #ffffff;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --row-height: 30px;
+  --transition: 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, monospace;
+
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  --icon-updown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236e6e73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.2l3-3 3 3M5 9.8l3 3 3-3'/%3E%3C/svg%3E");
+  --icon-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3L5 8l5 5'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pop: #1c1c1e;
+    --group: #2c2c2e;
+    --track: #3a3a3c;
+    --seg-on: #636366;
+    --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --text: #f5f5f7;
+    --sub: #98989d;
+    --hair: rgba(255, 255, 255, 0.08);
+    --link: #409cff;
+    --ok: #30d158;
+    --btn: #3a3a3c;
+    --btn-active: #48484a;
+    --btn-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.25);
+    --off: #48484a;
+    --ring: #8e8e93;
+    --menu: rgba(44, 44, 46, 0.96);
+    --menu-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.5);
+
+    --accent: #0a84ff;
+    --accent-hover: #3d9bff;
+    --accent-tint: rgba(10, 132, 255, 0.18);
+    --accent-glow: rgba(10, 132, 255, 0.5);
+    --bg-hover: rgba(255, 255, 255, 0.07);
+    --success-bg: rgba(48, 209, 88, 0.16);
+    --error: #ff6961;
+    --error-bg: rgba(255, 69, 58, 0.16);
+    --warning: #ffb340;
+    --warning-bg: rgba(255, 159, 10, 0.16);
+
+    --icon-updown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2398989d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.2l3-3 3 3M5 9.8l3 3 3-3'/%3E%3C/svg%3E");
+  }
+}
+
+/* ─── Base ──────────────────────────────────────────────────── */
+body {
+  width: 360px;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+::selection {
+  background: var(--accent-glow);
+}
+
+input,
+code {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button,
+summary,
+label,
+select {
+  cursor: default;
+}
+
+.popup-container {
+  gap: 0;
+  padding: 0;
+  /* The popover itself animates in; a second slide inside it reads as lag. */
+  animation: none;
+}
+
+.popup-main {
+  gap: 0;
+  padding: 0 12px;
+}
+
+:is(button, summary, a, select, [tabindex]):focus-visible,
+.seg-input:focus-visible + .seg-label,
+.toggle-input:focus-visible + .toggle-switch {
+  outline: 3px solid var(--accent-glow);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Header ────────────────────────────────────────────────── */
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 12px 14px;
+  text-align: start;
+}
+
+.logo-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.logo-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.logo-text {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.tagline {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0;
+  color: var(--sub);
+}
+
+.btn-settings-icon,
+.btn-settings-icon[data-tooltip] {
+  position: relative;
+  inset: auto;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--sub);
+  opacity: 1;
+}
+
+.btn-settings-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-settings-icon:active {
+  background: var(--track);
+}
+
+/* In the settings view the header gives way to the Back row. */
+.popup-container:has(#view-settings:not(.hidden)) .popup-header {
+  display: none;
+}
+
+.popup-container:has(#view-settings:not(.hidden)) .popup-footer {
+  display: flex;
+}
+
+/* ─── Segmented controls ────────────────────────────────────── */
+/* Export mode, format, batch source, engine, fetch mode, and the small radio
+ * groups in the rows: a recessed track whose selected segment is raised. */
+.export-tabs,
+.batch-tabs,
+:is(.batch-mode, .fast-seg),
+.fmt-seg,
+.segmented {
+  display: flex;
+  gap: 2px;
+  height: auto;
+  margin: 0;
+  padding: 2px;
+  border: none;
+  border-radius: 8px;
+  background: var(--track);
+  overflow: visible;
+}
+
+.fmt-seg,
+.segmented {
+  border-radius: 7px;
+}
+
+.export-tab,
+.batch-tab,
+.mode-seg-btn,
+.fast-seg-btn,
+.fmt-seg-btn,
+.seg-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: 400 12px/1 var(--font);
+  white-space: nowrap;
+  transition: background var(--transition);
+}
+
+.fmt-seg-btn,
+.mode-seg-btn,
+.fast-seg-btn {
+  height: 24px;
+}
+
+.seg-label {
+  flex: none;
+  height: 22px;
+  font-size: 11px;
+}
+
+.seg-label:hover,
+.seg-label:first-of-type {
+  border: none;
+  background: transparent;
+}
+
+.export-tab.active,
+.batch-tab.active,
+:is(.mode-seg-btn, .fast-seg-btn).active,
+.fmt-seg-btn[aria-checked="true"],
+.seg-input:checked + .seg-label,
+.seg-input:checked + .seg-label:hover,
+.seg-input:checked:disabled + .seg-label {
+  background: var(--seg-on);
+  box-shadow: var(--seg-shadow);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* PDF selected: Markdown keeps its aria-checked (it is still the format
+ * Copy would use), but only one segment may look selected. */
+.fmt-seg[data-pdf="true"] .btn-fmt[aria-checked="true"] {
+  background: transparent;
+  box-shadow: none;
+  font-weight: 400;
+}
+
+.batch-tab:hover:not(:disabled):not(.active) {
+  color: var(--text);
+}
+
+.batch-tab-icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+}
+
+/* The base stylesheet draws dividers between segments; the 2px gaps do that here. */
+:is(.mode-seg-btn, .fast-seg-btn) + :is(.mode-seg-btn, .fast-seg-btn)::before {
+  display: none;
+}
+
+/* ─── Detected post ─────────────────────────────────────────── */
+.page-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--group);
+  box-shadow: 0 0 0 0.5px var(--hair);
+}
+
+.page-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-card-avatar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--track);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.page-card-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page-card-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.page-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-card-handle {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sub);
+}
+
+.page-card-status {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sub);
+}
+
+.page-card-status svg {
+  width: 12px;
+  height: 12px;
+  color: var(--ok);
+}
+
+.page-card-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.page-card-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sub);
+}
+
+.page-card-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-card-stat svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* No post on this page yet: only the hint line shows. */
+.page-card:not([data-state="found"]) :is(.page-card-head, .page-card-stats) {
+  display: none;
+}
+
+.page-card:not([data-state="found"]) .page-card-text {
+  color: var(--sub);
+}
+
+/* ─── Format row and actions ────────────────────────────────── */
+.export-panel {
+  gap: 8px;
+}
+
+.format-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding-inline-start: 4px;
+}
+
+.format-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.fmt-seg {
+  flex: none;
+  min-width: 204px;
+}
+
+.fmt-trigger-chevron {
+  width: 10px;
+  height: 10px;
+  color: var(--sub);
+  transition: none;
+}
+
+.btn-fmt-trigger,
+.btn-fmt-trigger:hover {
+  flex-direction: row;
+  position: static;
+}
+
+.btn-fmt-trigger::before {
+  display: none;
+}
+
+.fmt-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 132px;
+  gap: 0;
+  padding: 5px;
+  border: none;
+  border-radius: 9px;
+  background: var(--menu);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--menu-shadow);
+}
+
+.fmt-menu:popover-open {
+  flex-direction: column;
+}
+
+.fmt-menu .btn-fmt {
+  flex: none;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 7px;
+  height: 24px;
+  padding: 0 10px 0 24px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  position: relative;
+  transition: none;
+}
+
+.fmt-menu .btn-fmt .btn-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--sub);
+}
+
+.fmt-menu .btn-fmt:is(:hover, :focus-visible) {
+  background: var(--accent);
+  color: #fff;
+  outline: none;
+}
+
+.fmt-menu .btn-fmt:is(:hover, :focus-visible) .btn-icon {
+  color: #fff;
+}
+
+.fmt-menu .btn-fmt[aria-checked="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  background: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+/* Push buttons */
+.btn-action,
+.btn-action:hover,
+.btn-action:active {
+  transform: none;
+}
+
+.btn-action::before {
+  display: none;
+}
+
+.btn-action {
+  flex: 1 1 0;
+  gap: 6px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 7px;
+  background: var(--btn);
+  color: var(--text);
+  box-shadow: var(--btn-shadow);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background var(--transition);
+}
+
+.btn-action:hover {
+  background: var(--btn);
+  color: var(--text);
+  box-shadow: var(--btn-shadow);
+}
+
+.btn-action:active:not(:disabled) {
+  background: var(--btn-active);
+  box-shadow: var(--btn-shadow);
+}
+
+.btn-action:disabled {
+  opacity: 0.45;
+  box-shadow: var(--btn-shadow);
+}
+
+.btn-action .btn-icon,
+.btn-secondary .btn-icon {
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+}
+
+.btn-action .btn-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-secondary,
+.btn-secondary:hover {
+  border: none;
+  background: var(--btn);
+  color: var(--text);
+}
+
+/* The one filled button: Download, or Export in batch mode. */
+.btn-primary,
+.btn-primary:hover,
+.btn-batch,
+.btn-batch:hover {
+  flex: none;
+  position: relative;
+  width: 100%;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+  font-weight: 600;
+}
+
+.btn-primary:active:not(:disabled),
+.btn-batch:active:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-primary .btn-icon {
+  width: 16px;
+  height: 16px;
+  color: #fff;
+}
+
+.btn-key {
+  position: absolute;
+  inset-inline-end: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+  font: 500 11px/14px var(--font);
+}
+
+.btn-primary.loading .btn-key {
+  display: none;
+}
+
+.btn-batch:disabled {
+  opacity: 0.45;
+  border: none;
+}
+
+.btn-batch:disabled .btn-icon,
+.btn-batch:disabled .btn-label {
+  opacity: 1;
+}
+
+.btn-batch:disabled:hover {
+  background: var(--accent);
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.export-picker > button,
+.action-row .btn-action {
+  min-height: 0;
+}
+
+/* ─── Grouped options ───────────────────────────────────────── */
+.options {
+  gap: 14px;
+  margin-top: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.option-group {
+  gap: 6px;
+}
+
+details.option-group:not([open]) {
+  gap: 0;
+}
+
+.option-group + .option-group {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Section title outside its group, as in System Settings. */
+.option-group-summary,
+#export-settings > .option-group-summary {
+  min-height: 18px;
+  padding: 0 4px;
+  gap: 4px;
+  justify-content: flex-start;
+}
+
+.option-group-label,
+.fm-picker-mode-label,
+.field-hint-title {
+  flex: 1;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sub);
+  opacity: 1;
+  margin-bottom: 0;
+}
+
+.option-group-help {
+  margin-inline-end: 0;
+  opacity: 0.8;
+}
+
+.option-group-chevron {
+  width: 12px;
+  height: 12px;
+  color: var(--sub);
+  opacity: 1;
+  transition: transform 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.option-rows {
+  border-radius: 10px;
+  background: var(--group);
+  box-shadow: 0 0 0 0.5px var(--hair);
+}
+
+.option-rows > :is(.toggle-label, .batch-field, .field-label, .field-preview),
+.batch-format-controls > :is(.toggle-label, .batch-field) {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-top: 0.5px solid var(--hair);
+}
+
+.option-rows > :first-child {
+  border-top: none;
+}
+
+.batch-format-controls {
+  gap: 0;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.toggle-label:hover {
+  opacity: 1;
+}
+
+.toggle-text,
+.toggle-label:has(.toggle-input:checked) .toggle-text,
+.field-label,
+.batch-field-label {
+  gap: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+}
+
+.toggle-icon,
+.toggle-label:has(.toggle-input:checked) .toggle-icon {
+  width: 16px;
+  height: 16px;
+  stroke: var(--sub);
+  stroke-width: 1.6;
+  opacity: 1;
+}
+
+.toggle-obsidian:has(.toggle-input:checked) .toggle-icon {
+  color: var(--sub);
+  stroke: var(--sub);
+}
+
+.row-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.row-hint {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sub);
+}
+
+/* Switch */
+.toggle-switch {
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--off);
+  box-shadow: none;
+  transition: background 150ms ease-out;
+}
+
+.toggle-switch::after {
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.toggle-input:checked + .toggle-switch,
+.toggle-obsidian .toggle-input:checked + .toggle-switch {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.toggle-input:checked + .toggle-switch::after,
+.toggle-obsidian .toggle-input:checked + .toggle-switch::after {
+  transform: translateX(14px);
+  background: #fff;
+}
+
+/* Frontmatter fields: a checklist. */
+.fm-picker-list {
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: 0.5px solid var(--hair);
+}
+
+.fm-picker-list:first-child {
+  border-top: none;
+}
+
+.fm-picker-mode-header {
+  margin: 0 0 6px;
+}
+
+/* A grid, not CSS columns: WebKit paints the second column's boxes in the
+ * wrong fragment once the rows are reversed. */
+.fm-picker-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+}
+
+.fm-field {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 3px 0;
+  color: var(--text);
+}
+
+.fm-field-name {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.toggle-switch-mini {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--btn);
+  box-shadow: 0 0 0 0.5px var(--ring);
+  transition: background var(--transition);
+}
+
+.toggle-switch-mini::after {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  background: #fff;
+  -webkit-mask: var(--icon-check) center / 11px no-repeat;
+  mask: var(--icon-check) center / 11px no-repeat;
+  opacity: 0;
+  transition: none;
+}
+
+.fm-field-input:checked + .toggle-switch-mini {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.fm-field-input:checked + .toggle-switch-mini::after {
+  transform: none;
+  background: #fff;
+  opacity: 1;
+}
+
+/* ─── Fields and small controls ─────────────────────────────── */
+.field-input,
+.fast-date-input {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--pop);
+  box-shadow: 0 0 0 0.5px var(--ring);
+  color: var(--text);
+  font-size: 12px;
+  cursor: text;
+}
+
+.field-input::placeholder {
+  color: var(--sub);
+  opacity: 0.8;
+}
+
+.field-input:focus,
+.fast-date-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 0.5px var(--ring), 0 0 0 3.5px var(--accent-glow);
+}
+
+.batch-select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  padding: 0 24px 0 9px;
+  border: none;
+  border-radius: 6px;
+  background: var(--icon-updown) right 6px center / 11px no-repeat, var(--track);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.batch-ctl,
+.field-inline-action,
+.fm-picker-select-all,
+.flood-fix {
+  padding: 2px 9px;
+  border: none;
+  border-radius: 5px;
+  background: var(--btn);
+  color: var(--text);
+  box-shadow: var(--btn-shadow);
+  font: 500 11px/16px var(--font);
+}
+
+.batch-ctl:hover,
+.field-inline-action:hover,
+.fm-picker-select-all:hover,
+.flood-fix:hover {
+  background: var(--btn);
+}
+
+.batch-ctl:active:not(:disabled),
+.field-inline-action:active:not(:disabled),
+.fm-picker-select-all:active,
+.flood-fix:active {
+  background: var(--btn-active);
+}
+
+.batch-ctl:disabled {
+  border: none;
+  color: var(--sub);
+  opacity: 0.6;
+}
+
+.batch-ctl-icon {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+.field-preview-value,
+.field-hint-list code {
+  border: none;
+  border-radius: 4px;
+  background: var(--track);
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
+.tag-chip {
+  background: var(--track);
+  color: var(--text);
+}
+
+.field-info:is(:hover, :focus-visible, [aria-expanded="true"]),
+.settings-help-icon:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+
+/* ─── Settings view ─────────────────────────────────────────── */
+.settings-topbar {
+  padding: 12px 0 0;
+}
+
+.nav-link {
+  gap: 2px;
+  padding: 4px 8px 4px 2px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.nav-link:active {
+  background: var(--track);
+}
+
+/* The back chevron is drawn here; the markup holds no glyph. */
+.nav-back .nav-arrow {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 2px;
+  opacity: 1;
+  background: currentColor;
+  -webkit-mask: var(--icon-back) center / contain no-repeat;
+  mask: var(--icon-back) center / contain no-repeat;
+}
+
+/* ─── Batch ─────────────────────────────────────────────────── */
+.batch-section {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.batch-bar {
+  height: 6px;
+  background: var(--track);
+}
+
+.batch-run-summary {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mode-info {
+  inset-inline-end: -11px;
+}
+
+.mode-info svg {
+  width: 11px;
+  height: 11px;
+}
+
+.fast-step-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.mode-field-caption,
+.batch-progress-text,
+.batch-dedup-row,
+.fast-steps {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sub);
+}
+
+.flood-hint {
+  padding: 6px 6px 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+/* ─── Status, tooltips, floating panels ─────────────────────── */
+.status {
+  margin-top: 10px;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.status.success,
+.status.error,
+.status.info {
+  border: none;
+}
+
+.status.info {
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+[data-tooltip]:not([data-tooltip=""])::after,
+.settings-help-hint,
+.field-hint,
+.placeholder-autocomplete {
+  border: none;
+  border-radius: 6px;
+  background: var(--menu);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--menu-shadow);
+  color: var(--text);
+}
+
+[data-tooltip]:not([data-tooltip=""])::after {
+  padding: 4px 8px;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.placeholder-autocomplete {
+  padding: 4px;
+}
+
+.placeholder-autocomplete-item {
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+
+.placeholder-autocomplete-item:hover,
+.placeholder-autocomplete-item.highlighted {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ─── Footer ────────────────────────────────────────────────── */
+.popup-footer {
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border-top: 0.5px solid var(--hair);
+}
+
+.footer-version {
+  position: static;
+  font: 11px/14px var(--font-mono);
+  color: var(--sub);
+  opacity: 1;
+}
+
+.footer-github {
+  gap: 5px;
+  color: var(--link);
+  opacity: 1;
+}
+
+.footer-github-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.footer-feedback {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--link);
+}

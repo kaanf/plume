@@ -1,0 +1,291 @@
+# plume architecture
+
+A living overview of how plume turns x.com pages into Markdown, PDF, and
+Obsidian notes — one item at a time or in batch. For the per-node AST contract
+see [`ast-schema.md`](./ast-schema.md); for *why* the AST exists see
+[`adr/0001`](./adr/0001-content-ast-architecture.md). Product terms are defined in
+[`GLOSSARY.md`](../GLOSSARY.md); the batch navigation map below connects them to code.
+
+## What plume adds to the design it came from
+
+plume is derived from XClipper. The planes and the AST below are XClipper's; three
+things are plume's own.
+
+- **Safari only.** One build (`npm run build` → `dist/`) and one macOS app
+  (`safari/`) that carries the extension. Safari has no downloads API, so the
+  background hands every file to the app extension over native messaging and it
+  writes under `~/Downloads` (`src/platform/native-downloads.ts`,
+  `safari/plume/plume Extension/SafariWebExtensionHandler.swift`).
+- **X's rewritten web client.** That client's page has none of the markup the
+  DOM extractor reads and it talks to `api.x.com/graphql`. On it a single export
+  asks X for the post (`src/content/x-web.ts`), and
+  `src/graphql/x-web-normalize.ts` rewrites the response into the shape the
+  GraphQL mappers already understand. The DOM path remains for the older client.
+- **The popover.** `src/popup/popup.css` is structure and state, `src/popup/plume.css`
+  the look; the build joins them. The card at the top shows the post detected on
+  the page (`src/content/preview.ts`, `src/popup/page-card.ts`).
+
+Not yet carried over to the rewritten client: the in-page button and right-click
+target detection (`content/injector.ts`) and all three batch engines. They still
+read the older client's markup or its `x.com/i/api/graphql` requests.
+
+## The one diagram
+
+Both acquisition paths converge on **Content AST → renderers**: DOM acquisition
+serves single exports and Scroll batches; GraphQL acquisition serves Auto Full and
+Auto Fast batches. The AST is the source of truth; renderers never touch the DOM.
+
+```mermaid
+flowchart LR
+  DOM[/"x.com DOM"/] --> EX["Extraction<br/>(content/dom-to-ast)"]
+  EX --> AST[("Content AST<br/>Document")]
+  GQL[/"X GraphQL JSON"/] --> MAP["Mapping<br/>(graphql/)"]
+  MAP --> AST
+  AST --> RM["renderMarkdown"]
+  AST --> RP["renderPdfHtml"]
+  RM --> MD["Markdown .md<br/>+ frontmatter (postProcess)"]
+  RM --> OB["Obsidian<br/>clipboard + obsidian:// URI"]
+  RP --> PDF["PDF<br/>Safari print dialog"]
+```
+
+Three planes, each independently testable:
+
+| Plane | Lives in | Input → Output | Knows about |
+|---|---|---|---|
+| **Acquisition** | `content/dom-to-ast/`, `graphql/` | DOM `Element` or GraphQL JSON → `Document` | X's DOM or response shape |
+| **Rendering** | `ast/` | `Document` → string (MD / HTML) | the AST only |
+| **Orchestration** | `content/`, `popup/`, `background/` | user intent → message → file | extension APIs, settings |
+
+The seam that makes scaling possible: `Document` is **JSON-serializable** and
+already crosses the `chrome.runtime` message boundary inside `ExtractedContent`.
+ASTs can be produced in one context, collected, and rendered in another.
+
+## Content AST — node relationships
+
+What gets extracted and how the nodes nest. Full field-level contract in
+[`ast-schema.md`](./ast-schema.md).
+
+```mermaid
+flowchart TD
+  Doc["Document"] --> Meta["metadata<br/>(author, date, url, engagement)"]
+  Doc --> Body{"body"}
+  Doc -. optional .-> Context["context: TweetNode[]<br/>(posts a reply answers)"]
+  Context --> Tweet
+  Body --> Tweet["TweetNode"]
+  Body --> Thread["ThreadNode"]
+  Body --> Article["ArticleNode"]
+  Thread --> Tweet
+  Tweet --> Inline["text: InlineNode[]"]
+  Tweet --> Media["media: MediaItem[]"]
+  Tweet -. optional .-> Poll["PollNode"]
+  Tweet -. optional .-> LinkCard["LinkCardNode"]
+  Tweet -. optional .-> ArtCard["ArticleCardNode"]
+  Tweet -. optional .-> Quote["quotedTweet: TweetNode"]
+  Quote --> Tweet
+  Article --> Banner["banner: ImageNode"]
+  Article --> Blocks["children: Block[]"]
+  Blocks --> Prose["paragraph / heading / list / code / image / hr"]
+  Blocks --> ArtCard
+  Blocks --> Embed["embedded TweetNode (simpleTweet)"]
+  Embed --> Tweet
+```
+
+Two recursions matter: a tweet can **quote** another tweet, and an article can
+**embed** a full tweet. Both reuse `TweetNode`, so any renderer that handles a
+tweet handles quotes and embeds for free.
+
+## Extraction module map (`content/dom-to-ast/`)
+
+A clean dependency DAG. The orchestrator (`index.ts`) and two composing nodes
+(`tweet-node.ts`, `article-body.ts`) wire together the leaves — `inline`,
+`cards`, `media`, `poll`, and the tiny `shared` helpers — none of which import
+another `dom-to-ast` module. `quote.ts` sits between: it composes the leaves but
+is itself only consumed by `tweet-node`. `articleToTweetNode` is the hub, used by
+both the tweet path and, via `simpleTweet`, the article path.
+
+```mermaid
+flowchart TD
+  index["index.ts — domToAst (orchestrator)"] --> articleBody["article-body.ts"]
+  index --> tweetNode["tweet-node.ts"]
+  articleBody --> tweetNode
+  tweetNode --> quote["quote.ts"]
+  tweetNode --> inline["inline.ts"]
+  tweetNode --> cards["cards.ts"]
+  tweetNode --> media["media.ts"]
+  tweetNode --> poll["poll.ts"]
+  quote --> cards
+  quote --> inline
+  quote --> media
+  articleBody --> inline
+  articleBody --> cards
+  index --> shared["shared.ts"]
+  articleBody --> shared
+  tweetNode --> shared
+  quote --> shared
+```
+
+`domToAst()` dispatches: article page → `articleDocument()`; otherwise it
+collects the same-author run of `<article>` elements (the thread) and maps each
+through `articleToTweetNode()`.
+
+## Output pipelines
+
+All outputs start from a `Document`. For single exports, the content script
+renders Markdown; `postProcess` then shapes it per the user's settings. For all
+batch engines, `background/batch-sink.ts` renders each acquired document using
+the same renderers and post-processing rules.
+
+```mermaid
+flowchart TD
+  AST[("Document")] --> RM["renderMarkdown(doc)"]
+  RM --> EC["ExtractedContent<br/>{ markdown, body, metadata }"]
+  EC --> PP["postProcess<br/>frontmatter · filename · images · inline stats"]
+  PP -->|DOWNLOAD_MD → background| DL["native app writes to ~/Downloads (.md + images)"]
+  PP -->|clipboard| CP["Copy"]
+  PP -->|clipboard + buildObsidianUrl| OBS["obsidian://…&clipboard navigation"]
+  AST -->|EXPORT_PDF path| RPF["renderPdfFragment(doc)"]
+  RPF -->|PDF_PRINT_REQUEST → background| PRINT["print.html → window.print()"]
+  PRINT --> PDF["Save as PDF (print dialog)"]
+```
+
+- **Markdown / Copy / Obsidian** share the markdown plane. `postProcess` prepends
+  YAML frontmatter (default or Obsidian-friendly schema, per-field toggles),
+  resolves local images, and builds the filename. Obsidian gets that same
+  markdown through the clipboard: the note is copied, then an
+  `obsidian://new?…&clipboard` URI tells Obsidian to read it from there. The
+  note never goes in the URL (#181).
+- **PDF** is a separate plane: AST → HTML fragment → handed to the background
+  worker, which opens an extension-origin `print.html` and calls `window.print()`.
+  It never touches markdown or `postProcess`. (See ADR 0001 → "Renderer decisions".)
+
+## Orchestration & entry points
+
+Three ways into a single export, one DOM extractor. Every single-post trigger
+converges on `content.ts`; these automatic triggers are unrelated to the Auto Full
+batch engine.
+
+```mermaid
+flowchart LR
+  Popup["Popup buttons"] -->|"SINGLE_EXPORT port / EXPORT_PDF"| Content["content.ts<br/>extract() / runPdfExport()"]
+  Inline["Inline button (injector.ts)"] -->|"#plume= marker or in-page event"| Content
+  Ctx["Context menu (background.ts)"] -->|"new tab + marker, or PLUME_AUTOEXTRACT"| Content
+  Content --> domToAst["domToAst()"]
+  Content -->|DOWNLOAD_MD / PDF_PRINT_REQUEST| BG["background.ts<br/>downloads · print · context menus"]
+```
+
+The popup's Download, Copy, and Add to Obsidian go over a port that the popup
+opens to the tab (`SINGLE_EXPORT_PORT`), not through the background router.
+While the popup is open, it gets the post and does the last step itself,
+because a content script can't write the clipboard while the popup has the
+focus. The browser closes the port when the popup closes. If that happens before the
+popup sends `SINGLE_EXPORT_CLAIM` (or `SINGLE_EXPORT_DOWNLOAD`), the content
+script does the last step with the popup's settings (`finishMarkdownExport`)
+and shows a toast (#191). The popup's own download also goes through the
+content script (`SINGLE_EXPORT_DOWNLOAD`), because the background can take long
+to answer in zip mode; an answer that comes after the popup closed becomes a
+toast. A popup
+opened during that export gets `SINGLE_EXPORT_STATE` and shows the button as
+busy until the export ends.
+
+`background.ts` is the privileged hub: it owns the message route table (each
+action with its trusted senders, checked by `router.ts` before the handler
+runs), file downloads through the native app (with path sanitization), the context menus, the PDF
+print tab, and the one-time `tweet2md → plume` settings migration. `shared/`
+holds logic both the popup and content script need (`post-process`, `settings`,
+`media`, `obsidian`).
+
+## Batch export: three engines, two acquisition paths
+
+Export mode (Single / Batch), batch engine (Scroll / Auto Full / Auto Fast), source, and
+fetch mode are separate choices. Batch supports Markdown, TXT, HTML, JSON, and
+CSV, with One per post / One for all / Both files; PDF remains a single-export format.
+
+| Engine | Acquisition | Sources | Expansion and controls |
+|---|---|---|---|
+| **Scroll** (default) | DOM in an unfocused worker window | Bookmarks, Profile, Likes, Timeline, Selection | Full threads/articles; determinate progress, pause/resume/stop |
+| **Auto Full** (opt-in) | GraphQL feed + per-item TweetDetail | Bookmarks, Profile, Likes | Full threads/articles; open-ended counts and stop |
+| **Auto Fast** (opt-in) | Same GraphQL path, `expandThreads: false` | Bookmarks, Profile, Likes | Skips self-thread expansion; still expands articles and replies to other authors; open-ended counts and stop |
+
+Auto Fast can include an author's follow-up posts when expanding a reply to another
+author. It is not a guarantee of one tweet per document. Auto Full/Auto Fast share one
+implementation and require the optional `webRequest` permission, requested
+through the browser's own prompt when selected.
+
+```mermaid
+flowchart LR
+  Scroll["Scroll: loaded or selected status URLs"] -->|BATCH_START| DOM["manual-batch.ts<br/>worker window → DOM → Document"]
+  AutoFull["Auto Full: expandThreads true"] -->|FAST_BATCH_START| GQL["graphql-batch.ts<br/>feed + TweetDetail → Document"]
+  AutoFast["Auto Fast: expandThreads false"] -->|FAST_BATCH_START| GQL
+  DOM --> Sink["batch-sink.ts<br/>plan → render → write"]
+  GQL --> Sink
+  Sink --> Files["One per post / One for all / Both<br/>selected format, optional zip/media"]
+```
+
+### Navigation map
+
+| Responsibility | Current code | Contracts / verification |
+|---|---|---|
+| Single / Batch export mode | `src/popup/export-mode.ts` | `lastExportMode`; switching does not select an engine |
+| Engine selection, permission prompt, fetch mode, GraphQL progress | `src/popup/batch-engine-ui.ts` | `BatchEngine`, `FetchMode`; Auto Full sends `expandThreads: true`, Auto Fast sends `false` |
+| Source tabs, engine dispatch, Scroll progress | `src/popup/batch-ui.ts` | Scroll sends `BATCH_START`; Auto Full/Auto Fast send `FAST_BATCH_START` via `startGraphqlExport` |
+| Scroll acquisition and persisted job | `src/background/manual-batch.ts`, `batch-state.ts`, `src/content/content.ts` | `ManualBatch*` types, `BATCH_*` actions; `tests/manual-batch.test.ts`, `tests/batch-state.test.ts` |
+| GraphQL acquisition for Auto Full/Auto Fast | `src/background/graphql-batch.ts`, `x-session.ts`, `src/graphql/` | `GraphqlBatch*` types, `FAST_BATCH_*` actions; `tests/graphql-batch.test.ts`, GraphQL mapper tests |
+| Shared output and export history | `src/background/batch-sink.ts`, `src/shared/export-ledger.ts` | Every engine uses `planBatch`, `renderItem`, `itemFiles`, and the shared writers; sink/ledger tests |
+| Message routing and trust | `src/types/messages.ts`, `src/background/background.ts`, `router.ts` | `tests/message-routes.test.ts` checks the action/trust table |
+
+### Scroll acquisition
+
+The injector accumulates status permalinks as virtualized cells scroll through
+the page (`PLUME_HARVEST`); Selection supplies checked permalinks. The
+background owns a sequential `ManualBatchJob`, persisted to
+`chrome.storage.session`, and navigates one reused, unfocused worker window to
+each permalink with `#plume=batch`. A visible window lets X render thread
+continuations and lazy media. The content script extracts the DOM and reports a
+`Document` via `BATCH_ITEM_RESULT`; the background renders and writes it.
+
+The queue, watchdog, pause/resume, and restart policy belong to Scroll. See
+[`ADR 0002`](./adr/0002-batch-export-architecture.md) for their rationale.
+
+### GraphQL acquisition
+
+`x-session.ts` captures the user's existing X auth headers and request templates
+with the optional permission and restores them from session storage after a
+service-worker restart. `graphql-batch.ts` paginates the selected source,
+maps feed JSON into the same `Document` AST, then uses TweetDetail for expansion.
+Auto Full expands self-threads; Auto Fast skips them to allow a larger collection cap.
+Both still fetch articles and replies to other authors, and both stop when X
+rate-limits expansion. Incomplete items remain available for a later run.
+
+Recent starts at the top of the feed. Resume uses a saved per-source backfill
+cursor. Date range uses a separate continuation cursor keyed by its date window;
+it does not move Resume's cursor. All fetch modes and engines share export
+history through `src/shared/export-ledger.ts`; Reset history clears it and the
+continuation cursors. See [`ADR 0003`](./adr/0003-fast-batch-graphql.md) for the
+decisions and amendments.
+
+### Compatibility names and historical terms
+
+The Scroll engine retains the internal `ManualBatch*` types and `manual-batch.ts`
+module name; Auto Full and Auto Fast share GraphQL acquisition. Existing
+runtime identifiers keep their spelling so saved choices, jobs, and callers
+continue to work:
+
+- `BATCH_*` actions select/control Scroll; `FAST_BATCH_*` select/control GraphQL.
+  `expandThreads` and `paginate` remain the GraphQL request fields.
+- `BatchEngine` and `batchMode` retain `manual` → Scroll, `auto` → Auto Full,
+  and `super` → Auto Fast. Legacy `fastBatchMode` / `fastSuperMode` booleans
+  still migrate on read. `fastPaginateMode`, `fastDateFrom`, and `fastDateTo`
+  retain the fetch choice and date window. `lastExportMode` stores Single/Batch.
+- `plume_batch_job`, `plume_batch_doc_*`, `plume-batch-watchdog`,
+  `#plume=batch`, and the other single-export URL markers remain unchanged.
+  Captured session data keeps `fastBatchAuth` / `fastBatchTemplates`; export
+  ledgers, cursor keys, output folder names, and manifest permissions are unchanged.
+- The DevTools helpers `plumeStartBatch` / `plumeFastBatch`, the popup
+  event `plume-fast-changed`, and existing DOM/CSS hooks and locale keys retain
+  their names. `PLUME_AUTOEXTRACT` is a single-post trigger, not the Auto Full engine.
+
+ADRs, release notes, and historical artifacts retain the language of their time:
+**Manual** / **Standard** mean today's Scroll, **Auto** means Auto Full, and
+**Super** / **Super Fast** mean Auto Fast. **Fast Batch** names the shared GraphQL
+path. ADR 0003's engine-selector amendment records the earlier transition;
+current names and navigation belong here.

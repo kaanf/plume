@@ -1,0 +1,220 @@
+// Pure state for a Scroll job (ADR 0002). All chrome.* side effects live in
+// manual-batch.ts; keeping the transitions pure makes them
+// unit-testable without extension API mocks.
+
+import type { BatchPlan } from './batch-sink';
+import type { BatchSource } from '../types/messages';
+import { statusIdOf } from '../shared/x-routes';
+
+export interface BatchFailure {
+  url: string;
+  error: string;
+}
+
+export interface ManualBatchJob {
+  id: string;
+  status: 'running' | 'paused' | 'done' | 'cancelled';
+  // Surface that launched the job; the popup scopes progress display to it.
+  origin?: BatchSource;
+  // Profile owner's handle (only when origin === 'profile'); lets the popup
+  // offer "add to queue" on the same profile but not a different one.
+  handle?: string;
+  // Every output decision (format, grouping, zip, local media, Markdown
+  // options), snapshotted at job start so a settings change mid-run can't split
+  // one export across two shapes.
+  plan: BatchPlan;
+  // Normalized, deduped status permalinks.
+  urls: string[];
+  // Index of the item currently being processed (or next to dispatch).
+  nextIndex: number;
+  // Downloads subfolder all of this job's files land in.
+  folder: string;
+  workerTabId?: number;
+  workerWindowId?: number;
+  // True once the current item's URL has been loaded in the worker tab and
+  // we're waiting on the content script's BATCH_ITEM_RESULT.
+  awaitingResult: boolean;
+  // Epoch ms — the current item is failed as timed out past this.
+  deadline?: number;
+  // Epoch ms — earliest time the next item may be dispatched (politeness
+  // throttle, ADR 0002 #7).
+  nextDispatchAt?: number;
+  completed: number;
+  failures: BatchFailure[];
+  // Failures since the last success — a run of these means something systemic
+  // (rate limit, interstitial) rather than individual bad tweets, so the
+  // orchestrator auto-pauses past a threshold (ADR 0002 #7).
+  consecutiveFailures: number;
+  // Why the job auto-paused, when it did (login/rate-limit wall or a failure
+  // run). Surfaced in the popup; cleared on resume.
+  pauseReason?: string;
+  // Lowercased filenames already written, for -2/-3 collision suffixes
+  // (ADR 0002 #13).
+  usedFilenames: string[];
+}
+
+// Scroll queue cap (ADR 0002 #7).
+export const MANUAL_BATCH_MAX_ITEMS = 200;
+
+// Strip any path beyond /status/<id> (e.g. /history, /photo/1) and drop any
+// query/hash, so the worker tab always loads the canonical permalink.
+export function normalizeStatusUrl(url: string): string | null {
+  const m = url.match(/^(https?:\/\/(?:www\.)?x\.com\/[^/]+\/status\/\d+)/);
+  return m ? m[1] : null;
+}
+
+export function createJob(rawUrls: string[], now: Date, plan: BatchPlan): ManualBatchJob {
+  const failures: BatchFailure[] = [];
+  const seen = new Set<string>();
+  const urls: string[] = [];
+  for (const raw of rawUrls) {
+    const normalized = normalizeStatusUrl(raw);
+    if (!normalized) {
+      failures.push({ url: raw, error: 'Not an x.com status URL' });
+      continue;
+    }
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    urls.push(normalized);
+  }
+  return {
+    id: `batch-${now.getTime()}`,
+    status: 'running',
+    urls: urls.slice(0, MANUAL_BATCH_MAX_ITEMS),
+    nextIndex: 0,
+    folder: batchFolderName(now),
+    plan,
+    awaitingResult: false,
+    completed: 0,
+    failures,
+    consecutiveFailures: 0,
+    usedFilenames: [],
+  };
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+export function batchFolderName(now: Date): string {
+  return (
+    `plume-batch-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}` +
+    `-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
+  );
+}
+
+export function currentUrl(job: ManualBatchJob): string | undefined {
+  return job.status === 'running' ? job.urls[job.nextIndex] : undefined;
+}
+
+export type ItemOutcome =
+  | { success: true; filename: string }
+  | { success: false; error: string };
+
+// Advance past the current item. On success, returns the collision-deduped
+// filename the caller should write. The job flips to 'done' after the last
+// item.
+export function recordResult(
+  job: ManualBatchJob,
+  outcome: ItemOutcome
+): { job: ManualBatchJob; filename?: string } {
+  const url = currentUrl(job);
+  if (url === undefined) return { job };
+
+  const next: ManualBatchJob = {
+    ...job,
+    awaitingResult: false,
+    deadline: undefined,
+    nextDispatchAt: undefined,
+  };
+  let filename: string | undefined;
+  if (outcome.success) {
+    filename = uniqueFilename(next.usedFilenames, outcome.filename);
+    next.usedFilenames = [...next.usedFilenames, filename.toLowerCase()];
+    next.completed += 1;
+    next.consecutiveFailures = 0;
+  } else {
+    next.failures = [...next.failures, { url, error: outcome.error }];
+    next.consecutiveFailures += 1;
+  }
+  next.nextIndex += 1;
+  if (next.nextIndex >= next.urls.length) next.status = 'done';
+  return { job: next, filename };
+}
+
+// Add freshly-loaded items to a live job's queue — used when the user scrolls
+// in more posts while a same-source job is running, instead of waiting for it
+// to finish or stopping and restarting. Normalizes, then skips anything
+// already queued/processed in this job or already exported by a past job, and
+// respects the hard cap. Returns the new job and the number actually added.
+export function appendUrls(
+  job: ManualBatchJob,
+  rawUrls: string[],
+  exportedIds: Set<string>
+): { job: ManualBatchJob; added: number } {
+  if (job.status !== 'running' && job.status !== 'paused') return { job, added: 0 };
+  const seen = new Set<string>();
+  for (const u of job.urls) {
+    const id = statusIdOf(u);
+    if (id) seen.add(id);
+  }
+  const room = MANUAL_BATCH_MAX_ITEMS - job.urls.length;
+  if (room <= 0) return { job, added: 0 };
+  const additions: string[] = [];
+  for (const raw of rawUrls) {
+    const normalized = normalizeStatusUrl(raw);
+    if (!normalized) continue;
+    const id = statusIdOf(normalized);
+    if (!id || seen.has(id) || exportedIds.has(id)) continue;
+    seen.add(id);
+    additions.push(normalized);
+    if (additions.length >= room) break;
+  }
+  if (additions.length === 0) return { job, added: 0 };
+  return { job: { ...job, urls: [...job.urls, ...additions] }, added: additions.length };
+}
+
+export function cancelJob(job: ManualBatchJob): ManualBatchJob {
+  return {
+    ...job,
+    status: 'cancelled',
+    awaitingResult: false,
+    deadline: undefined,
+    nextDispatchAt: undefined,
+  };
+}
+
+// Pausing abandons the in-flight item (a late result is dropped by the
+// orchestrator's status guard); resuming re-dispatches it from scratch.
+export function pauseJob(job: ManualBatchJob): ManualBatchJob {
+  if (job.status !== 'running') return job;
+  return {
+    ...job,
+    status: 'paused',
+    awaitingResult: false,
+    deadline: undefined,
+    nextDispatchAt: undefined,
+  };
+}
+
+export function resumeJob(job: ManualBatchJob): ManualBatchJob {
+  if (job.status !== 'paused') return job;
+  // Clear the auto-pause reason and the failure run so resuming starts clean —
+  // otherwise a single post-resume failure could re-trip the threshold pause.
+  return { ...job, status: 'running', pauseReason: undefined, consecutiveFailures: 0 };
+}
+
+// foo.md → foo-2.md, foo-3.md… until unused. `used` entries are lowercased;
+// comparison is case-insensitive so "Foo.md" and "foo.md" collide (the
+// downloads folder may sit on a case-insensitive filesystem).
+export function uniqueFilename(used: string[], filename: string): string {
+  const taken = new Set(used);
+  if (!taken.has(filename.toLowerCase())) return filename;
+  const dot = filename.lastIndexOf('.');
+  const stem = dot > 0 ? filename.slice(0, dot) : filename;
+  const ext = dot > 0 ? filename.slice(dot) : '';
+  for (let i = 2; ; i++) {
+    const candidate = `${stem}-${i}${ext}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+}
