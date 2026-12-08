@@ -1,90 +1,118 @@
-# plume
+<p align="center"><img src="docs/hero.png" alt="plume's popover in safari, about to save a thread from x" width="100%"></p>
 
-Save the posts worth keeping.
+a safari extension that saves posts from x as files you keep.
 
-plume is a Safari extension for macOS that saves posts, threads, and articles from X as Markdown, PDF, HTML, JSON, CSV, or plain text. It runs entirely on your Mac: no API key, no account, nothing sent anywhere except the requests to X that the page itself makes.
+open a post, a thread or an article on x.com, click the feather in the toolbar, and it lands in your downloads folder as markdown, with its images and videos next to it. or as a pdf, or on your clipboard ready for notion, or as a new note in obsidian.
 
-## What works today
+it runs on your mac and nowhere else. no api key, no account, and the only requests it makes are the ones to x that the page makes anyway.
 
-plume is early. This table says what has been run in real Safari and what has only been built and unit-tested.
+## what it does
 
-| Feature | State |
-|---|---|
-| Single post to Markdown (with the post it replies to) | Tested in Safari 27 |
-| X Article to Markdown (headings, lists, quotes, links, images) | Tested in Safari 27 |
-| Saving files to `~/Downloads`, with subfolders | Tested in Safari 27 |
-| Thread to Markdown | Unit-tested, not yet run in Safari; threads longer than X's first page are cut there |
-| Popover: download, copy, Notion, Obsidian, PDF, other formats | Built, not yet run in Safari |
-| Saving images and videos next to the Markdown | Built, not yet run in Safari |
-| Link cards and polls | Not exported on X's current web client |
-| Button on each post, right-click on a post in a timeline | Not working on X's current web client |
-| Batch export (bookmarks, profile, likes, timeline) | Not working on X's current web client |
+- a post, with the post it replies to, as markdown
+- x articles too: headings, lists, quotes, links and images
+- images and videos saved in a folder beside the markdown file, when you set save locally to media. videos are capped at 720p, because the top quality can be a gigabyte
+- frontmatter with the author, date, link and the numbers (likes, reposts, replies, bookmarks, views)
+- files go to `~/Downloads`, or a subfolder of it that you pick
+- your own filename template, and a mode that writes the frontmatter the way obsidian likes it
 
-"X's current web client" is the rewritten x.com interface. plume reads posts from X's own `TweetDetail` response there; the features marked as not working still depend on the older page markup.
+## built, but not tried in safari yet
 
-## Build and install
+i've only run part of it in real safari so far. these are written and unit-tested, and that's all i can promise:
 
-You need macOS with Xcode and Node.js 22 or later. A paid Apple Developer account is not required.
+- threads. ones longer than x's first page are cut there
+- pdf, html, json, csv and plain text
+- copy, notion and obsidian from the popover
+- zipping an export into one file
 
-```bash
+## what's not in yet
+
+x is moving everyone to a rewritten web interface, and plume reads posts there from x's own response instead of the page. these still depend on the old page and don't work on the new one:
+
+- link cards and polls
+- the button on each post, and right click on a post in a timeline
+- batch export: bookmarks, likes, a profile, a timeline
+
+## building
+
+there's no download yet, so you build it:
+
+```sh
 npm install
 npm run package
 open safari/build/plume.app
 ```
 
-`npm run package` builds the extension into `dist/`, then builds `safari/build/plume.app` with an ad hoc signature. Opening the app once registers the extension with Safari.
+you need macos with xcode and node 22 or later. opening the app once is what hands the extension to safari.
 
-### Enable it in Safari
+the build is signed ad hoc unless you tell it otherwise, and safari hides unsigned extensions. so either turn on "allow unsigned extensions" under safari › settings › developer (you get that tab from "show features for web developers" under advanced), or sign with your own team:
 
-An ad hoc build counts as unsigned, so Safari needs to be told to load it:
-
-1. Safari > Settings > Advanced: turn on "Show features for web developers".
-2. Safari > Settings > Developer: turn on "Allow unsigned extensions". Safari asks for your password and turns this off again every time it quits.
-3. Safari > Settings > Extensions: tick plume.
-4. Open a post on x.com, click the plume icon in the toolbar, and choose "Always Allow on This Website".
-
-To skip step 2, sign the build with your own development certificate (a free Apple ID in Xcode is enough):
-
-```bash
+```sh
 PLUME_TEAM_ID=YOURTEAMID npm run package
 ```
 
-### Update
+do the second one if you can. safari turns the unsigned setting off again every time it quits, which gets old fast.
 
-Pull, run `npm run package` again, and open the app once more. Reload any x.com tabs that were already open.
+then tick plume under safari › settings › extensions, open a post on x.com, click the feather and choose "always allow on this website".
 
-### Debug
+after an update, run `npm run package`, open the app again and reload the x.com tabs you had open.
 
-- Background script: Develop > Web Extension Background Content > plume.
-- Popover: Control-click inside it > Inspect Element.
-- Content scripts: open Web Inspector on the x.com tab and pick plume in the console's context menu.
-- Native file writer: `log stream --predicate 'eventMessage CONTAINS "plume"'`.
+## using it
 
-## Use
+- **save to** picks what the big button does: markdown, pdf, notion or plain text, with html, json, csv and obsidian under more. ⌘↩ runs it
+- **copy**, the button next to it, puts the same thing on your clipboard
+- **options** are the switches for this export, and the row tells you which ones are on
+- the ⋯ at the top right holds what you set once: the downloads subfolder, the filename template, your obsidian vault, the frontmatter fields
 
-Open a post, thread, or article on x.com and click the plume icon.
+the files don't show up in safari's downloads list, because safari isn't the one writing them.
 
-- **Save to** chooses what the main button does. The four tiles are Markdown, PDF, Notion, and TXT; the More row under them holds HTML, JSON, CSV, and Obsidian. Command-Return runs it.
-- **Notion** copies the post as Markdown without the metadata block, ready to paste into a Notion page.
-- **Obsidian** copies the note and opens Obsidian to create it. This replaces what was on your clipboard.
-- **Copy**, the button beside the main one, puts the chosen format on the clipboard.
-- **Options** hold the per-export switches; the collapsed row names the ones that are on. The button at the top right holds what you set once: download subfolder, filename template, Obsidian vault, frontmatter fields.
-- **Batch export**, at the bottom, opens the batch view.
+## permissions
 
-Files go to `~/Downloads`. They are written by the plume app rather than by Safari, so they do not appear in Safari's downloads list.
+- **x.com**: it only runs there, and only reads the post you ask for
+- **downloads folder**: the app that carries the extension is sandboxed and can write there and nowhere else
+- **webRequest**: optional, asked for when you pick media or one of the automatic batch engines. it lets plume see the headers your own browser already sends to x, so it can ask x for the same things the page does
 
-## Develop
+## how it works
 
-```bash
-npm run build       # extension only, into dist/
-npm run watch       # rebuild scripts on save
-npm test            # unit tests
-npm run typecheck
-swift scripts/render-icons.swift   # re-render icons from design/*.svg
+safari extensions can't download files. so plume is two things: the extension, and a small mac app around it. the extension hands every file to the app over native messaging, and the app writes it under `~/Downloads`. for images and videos it only gets the address and fetches them itself, so a 40mb video never has to squeeze through a message.
+
+a post becomes a file in two steps. first it's turned into a plain document tree (the content ast), either from the page's markup on the old interface or from x's `TweetDetail` response on the new one. then a renderer turns that tree into markdown, pdf html or whatever you asked for. the renderers never look at the page, which is why the same post comes out the same from both interfaces.
+
+video is the odd one. the page only has the poster image, the real mp4 is in x's response, so that's where plume takes it from.
+
+[`docs/architecture.md`](docs/architecture.md) has the long version.
+
+## project layout
+
+```text
+src/content/       reads the post: the page markup, or x's own response
+src/graphql/       x's json into the document tree
+src/ast/           the document tree and its renderers
+src/background/    message routes, downloads, batch engines, zip
+src/popup/         the popover
+src/platform/      the extension's end of the line to the mac app
+src/shared/        settings, filenames, frontmatter, media
+safari/plume/      the mac app and the part that writes files
+scripts/           packaging, icons
+design/            icon sources (svg)
+tests/             vitest suites and fixtures
 ```
 
-[`docs/architecture.md`](docs/architecture.md) explains how a page becomes a file. The Xcode project in `safari/` references the files in `dist/`; if the set of built files changes, regenerate it with `xcrun safari-web-extension-converter`.
+for working on it:
 
-## Origin and license
+```sh
+npm run watch       # rebuild on save
+npm test
+npm run typecheck
+```
 
-plume is derived from [XClipper](https://github.com/zendegani/XClipper) by Ali Zendegani: the extraction engine, the document model, and the export pipeline are XClipper's work. plume adds the Safari port, support for X's rewritten web client, and its own interface.
+## privacy
+
+everything stays on your mac. no accounts, no analytics, no servers. plume talks to x and to x's media hosts, and that's it. [PRIVACY.md](PRIVACY.md) lists what it reads, keeps and asks for.
+
+## where it comes from
+
+plume started from [XClipper](https://github.com/zendegani/XClipper) by Ali Zendegani. the extraction engine, the document tree and the export pipeline are XClipper's work. plume adds the safari port, the new x interface, and its own popover.
+
+---
+
+made by Kaan Fırat
