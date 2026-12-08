@@ -40,10 +40,15 @@ run('xcodebuild', [
 
 const app = resolve(root, 'safari/build/plume.app');
 rmSync(app, { recursive: true, force: true });
-cpSync(resolve(root, 'safari/build/DerivedData/Build/Products/Release/plume.app'), app, {
+const products = resolve(root, 'safari/build/DerivedData/Build/Products/Release');
+cpSync(resolve(products, 'plume.app'), app, {
   recursive: true,
   verbatimSymlinks: true,
 });
+// Safari lists every copy of the app it finds as its own extension, so the
+// build product must not stay next to the copy.
+rmSync(resolve(products, 'plume.app'), { recursive: true, force: true });
+rmSync(resolve(products, 'plume Extension.appex'), { recursive: true, force: true });
 
 rmSync(resolve(root, 'plume.zip'), { force: true });
 run('ditto', ['-c', '-k', '--keepParent', app, resolve(root, 'plume.zip')]);
